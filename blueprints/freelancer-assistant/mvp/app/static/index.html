@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelancer Assistant (MVP)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+    --accent: #2f5bd3; --accent-text: #ffffff; --ok: #1e7a46; --warn: #a15c00; --bad: #b42318;
+    --chip: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1c2027; --text: #e7eaf0; --muted: #9aa3b2; --line: #2e343f;
+      --accent: #7b9cff; --accent-text: #0d1220; --ok: #5cc98b; --warn: #f0b45a; --bad: #ff8a80;
+      --chip: #262c36;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 12px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=date], textarea, select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+  textarea { min-height: 60px; resize: vertical; }
+  textarea.code { font: 12.5px/1.45 ui-monospace, Consolas, monospace; min-height: 260px; }
+  textarea.post { min-height: 160px; }
+  textarea.proposal { min-height: 260px; }
+  button { display: inline-block; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--chip); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: default; }
+  .error { color: var(--bad); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+  .muted { color: var(--muted); font-size: 13px; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { padding: 8px 6px; border-bottom: 1px solid var(--line); border-radius: 6px; }
+  ul.list li.pick { cursor: pointer; }
+  ul.list li.pick:hover, ul.list li.active { background: var(--chip); }
+  .tag { font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); margin-left: 4px; white-space: nowrap; }
+  .tag.strong, .tag.ready { color: var(--ok); } .tag.possible { color: var(--accent); }
+  .tag.weak { color: var(--warn); } .tag.avoid, .tag.failed { color: var(--bad); }
+  .score { font-size: 40px; font-weight: 700; line-height: 1; }
+  .score small { font-size: 15px; color: var(--muted); font-weight: 400; }
+  .flag { border-left: 3px solid var(--warn); padding: 6px 10px; margin: 6px 0; font-size: 13px; background: var(--chip); }
+  .flag.danger, .flag.blocking { border-color: var(--bad); }
+  .flag b { margin-right: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .quote { font-style: italic; color: var(--muted); font-size: 13px; }
+  .strong { color: var(--ok); } .partial { color: var(--warn); } .missing { color: var(--bad); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; }
+  .spaced { margin-top: 10px; }
+  .samples button { margin: 0 4px 4px 0; padding: 3px 8px; font-size: 12px; }
+  .follow { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Freelancer Assistant <span class="muted">(MVP)</span></h1>
+  <p>Job post in: an honest fit score, a proposal draft you edit, and follow-up reminders. You apply on the platform yourself; this app never sends anything. Local demo only: no login.</p>
+</header>
+<main>
+  <div>
+    <section class="panel" id="profile-panel">
+      <h2>Your profile</h2>
+      <div id="profile-summary" class="muted">Loading...</div>
+      <div class="row spaced">
+        <button id="profile-edit">Edit</button>
+        <button id="profile-sample">Load sample profile</button>
+      </div>
+      <div id="profile-form" hidden>
+        <label for="profile-json">Profile (JSON). The AI may only claim what this says.</label>
+        <textarea id="profile-json" class="code" spellcheck="false"></textarea>
+        <div class="row spaced"><button class="primary" id="profile-save">Save profile</button><button id="profile-cancel">Cancel</button></div>
+      </div>
+      <div class="error" id="profile-error"></div>
+    </section>
+
+    <form class="panel" id="job-form">
+      <h2>New job post</h2>
+      <div class="samples" id="samples"></div>
+      <label for="post_text">Paste the whole job post</label>
+      <textarea id="post_text" class="post" required></textarea>
+      <div class="row">
+        <div class="grow"><label for="platform">Platform (optional)</label><input id="platform" type="text" maxlength="40"></div>
+        <div class="grow"><label for="client_timezone">Client time zone (optional)</label><input id="client_timezone" type="text" maxlength="60" placeholder="America/New_York"></div>
+      </div>
+      <label for="url">Job link (optional)</label>
+      <input id="url" type="text" maxlength="300" placeholder="https://...">
+      <div class="spaced"><button class="primary" type="submit" id="analyze">Analyse</button></div>
+      <div class="error" id="job-error"></div>
+    </form>
+
+    <section class="panel">
+      <h2>Follow-ups due <span class="muted" id="today"></span></h2>
+      <ul class="list" id="due"><li class="muted">Nothing due.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Jobs</h2>
+      <ul class="list" id="jobs"><li class="muted">None yet.</li></ul>
+    </section>
+  </div>
+  <div id="detail"><div class="panel muted">Save your profile, then paste a job post (or load a sample).</div></div>
+</main>
+<script>
+"use strict";
+// Every piece of job text is set with textContent, never innerHTML: job posts are
+// written by strangers (some of them scammers), so they must never become HTML.
+const RUNNING = ["queued", "analyzing"];
+const STATUS_TEXT = { queued: "Queued", analyzing: "Analysing", ready: "Ready", failed: "Failed" };
+const STAGE_TEXT = { new: "Not sent", sent: "Sent, waiting", replied: "Client replied", won: "Won", lost: "Lost", skipped: "Skipped" };
+const LABEL_TEXT = { strong: "Strong fit", possible: "Possible fit", weak: "Weak fit", avoid: "Avoid" };
+const MATCH_TEXT = { strong: "Strong", partial: "Partial", missing: "Missing" };
+const STAGE_BUTTONS = { new: ["skipped"], skipped: ["new"], sent: ["replied", "won", "lost"], replied: ["won", "lost"], won: [], lost: [] };
+const STAGE_ACTION = { skipped: "Skip this job", new: "Undo skip", replied: "Client replied", won: "Won", lost: "Lost" };
+let current = null, pollTimer = null, savedProfile = null;
+
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key === "value") node.value = value;
+    else if (value !== undefined && value !== null && value !== false) node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+async function api(path, options = {}) {
+  if (options.json !== undefined) {
+    options = { ...options, body: JSON.stringify(options.json), headers: { "Content-Type": "application/json" } };
+    delete options.json;
+  }
+  const response = await fetch(path, options);
+  if (response.status === 204) return null;
+  const type = response.headers.get("content-type") || "";
+  const body = type.includes("json") ? await response.json().catch(() => ({})) : await response.text();
+  if (!response.ok) {
+    const detail = Array.isArray(body.detail)
+      ? body.detail.map(d => `${(d.loc || []).slice(1).join(".")}: ${d.msg}`).join("\n") : body.detail;
+    throw new Error(detail || `Request failed (${response.status})`);
+  }
+  return body;
+}
+
+function money(n) { return "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+
+// ---------- profile ----------
+
+function renderProfile() {
+  const box = document.getElementById("profile-summary");
+  box.replaceChildren();
+  if (!savedProfile) { box.append("No profile yet. Load the sample or write your own."); return; }
+  const p = savedProfile;
+  box.append(
+    el("div", {}, el("b", {}, p.name), p.headline ? " · " + p.headline : ""),
+    el("div", {}, `${p.years_experience} years · ${p.skills.length} skills · ${p.portfolio.length} portfolio items`),
+    el("div", {}, `Floor: ${money(p.hourly_floor_usd)}/hr, ${money(p.min_fixed_usd)} fixed · ${p.work_start}-${p.work_end} ${p.timezone}`),
+  );
+}
+
+function openProfileForm(data) {
+  document.getElementById("profile-json").value = JSON.stringify(data, null, 2);
+  document.getElementById("profile-form").hidden = false;
+  document.getElementById("profile-error").textContent = "";
+}
+
+async function loadProfile() {
+  savedProfile = (await api("/api/profile")).profile;
+  renderProfile();
+}
+
+document.getElementById("profile-edit").onclick = () => openProfileForm(savedProfile || {
+  name: "", headline: "", years_experience: 0, skills: [], hourly_floor_usd: 0, min_fixed_usd: 0,
+  timezone: "Asia/Karachi", work_start: "10:00", work_end: "19:00", avoid: [], links: [], portfolio: [], explain_language: "en",
+});
+document.getElementById("profile-sample").onclick = async () => openProfileForm(await api("/api/samples/profile.json"));
+document.getElementById("profile-cancel").onclick = () => { document.getElementById("profile-form").hidden = true; };
+document.getElementById("profile-save").onclick = async () => {
+  const error = document.getElementById("profile-error");
+  error.textContent = "";
+  let data;
+  try { data = JSON.parse(document.getElementById("profile-json").value); }
+  catch (e) { error.textContent = "That isn't valid JSON: " + e.message; return; }
+  try {
+    savedProfile = (await api("/api/profile", { method: "PUT", json: data })).profile;
+    document.getElementById("profile-form").hidden = true;
+    renderProfile();
+  } catch (e) { error.textContent = e.message; }
+};
+
+// ---------- new job ----------
+
+async function loadSamples() {
+  const box = document.getElementById("samples");
+  const { samples } = await api("/api/samples");
+  const posts = samples.filter(name => name.endsWith(".txt"));
+  if (!posts.length) return;
+  box.append(el("span", { class: "muted" }, "Samples: "));
+  for (const name of posts) {
+    box.append(el("button", { type: "button", onclick: async () => {
+      document.getElementById("post_text").value = await api("/api/samples/" + encodeURIComponent(name));
+    } }, name.replace(".txt", "")));
+  }
+}
+
+document.getElementById("job-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("job-error"), button = document.getElementById("analyze");
+  error.textContent = "";
+  button.disabled = true;
+  try {
+    const job = await api("/api/jobs", { method: "POST", json: {
+      post_text: document.getElementById("post_text").value,
+      platform: document.getElementById("platform").value,
+      client_timezone: document.getElementById("client_timezone").value,
+      url: document.getElementById("url").value,
+    } });
+    document.getElementById("post_text").value = "";
+    await loadLists();
+    showJob(job.id);
+  } catch (e) { error.textContent = e.message; }
+  finally { button.disabled = false; }
+};
+
+// ---------- lists ----------
+
+async function loadLists() {
+  const [{ jobs }, due] = await Promise.all([api("/api/jobs"), api("/api/follow-ups/due")]);
+  const list = document.getElementById("jobs");
+  list.replaceChildren();
+  if (!jobs.length) list.append(el("li", { class: "muted" }, "None yet."));
+  for (const j of jobs) {
+    const tags = j.status === "ready"
+      ? [el("span", { class: "tag " + j.fit_label }, `${j.fit_score} · ${LABEL_TEXT[j.fit_label]}`), el("span", { class: "tag" }, STAGE_TEXT[j.stage])]
+      : [el("span", { class: "tag " + j.status }, STATUS_TEXT[j.status])];
+    list.append(el("li", { class: "pick" + (j.id === current ? " active" : ""), onclick: () => showJob(j.id) },
+      el("div", {}, j.title || "(analysing...)"), el("div", {}, tags)));
+  }
+  document.getElementById("today").textContent = "· today " + due.today;
+  const dueList = document.getElementById("due");
+  dueList.replaceChildren();
+  if (!due.due.length) dueList.append(el("li", { class: "muted" }, "Nothing due."));
+  for (const f of due.due) {
+    dueList.append(el("li", { class: "pick", onclick: () => showJob(f.job_id) },
+      el("div", {}, f.title), el("div", { class: "muted" }, `Follow-up ${f.number} of ${f.total} · due ${f.due_on} · sent ${f.sent_on}`)));
+  }
+}
+
+// ---------- one job ----------
+
+async function showJob(id) {
+  current = id;
+  clearTimeout(pollTimer);
+  let job;
+  try { job = await api("/api/jobs/" + id); }
+  catch (e) { document.getElementById("detail").replaceChildren(el("div", { class: "panel error" }, e.message)); return; }
+  renderJob(job);
+  if (RUNNING.includes(job.status)) pollTimer = setTimeout(() => showJob(id).then(loadLists), 2000);
+}
+
+function flagBox(flag) {
+  return el("div", { class: "flag" + (flag.blocking ? " blocking" : "") },
+    el("b", {}, flag.blocking ? "Must fix:" : "Check:"), flag.message, flag.detail ? ` (${flag.detail})` : "");
+}
+
+function renderJob(job) {
+  const root = document.getElementById("detail");
+  const top = el("div", { class: "panel" },
+    el("div", { class: "row" },
+      el("h2", { class: "grow" }, job.title || "Job post"),
+      el("span", { class: "tag " + job.status }, STATUS_TEXT[job.status]),
+      job.status === "ready" ? el("span", { class: "tag" }, STAGE_TEXT[job.stage]) : null),
+    job.url ? el("div", { class: "muted" }, "Link: ", job.url) : null,
+    job.platform ? el("div", { class: "muted" }, "Platform: ", job.platform) : null);
+  const parts = [top];
+
+  if (RUNNING.includes(job.status)) top.append(el("p", { class: "muted" }, "Claude is reading the post against your profile..."));
+  if (job.status === "failed") {
+    const retryError = el("div", { class: "error" });
+    top.append(el("p", { class: "error" }, job.error || "Failed."),
+      el("button", { onclick: async () => {
+        retryError.textContent = "";
+        try { await api(`/api/jobs/${job.id}/retry`, { method: "POST" }); showJob(job.id); loadLists(); }
+        catch (e) { retryError.textContent = e.message; }
+      } }, "Retry"), retryError);
+  }
+  if (job.status === "ready") parts.push(...renderAnalysis(job));
+
+  const usage = job.usage || {};
+  const footer = el("div", { class: "panel muted row" },
+    el("span", { class: "grow" }, usage.model_calls
+      ? `${usage.model_calls} Claude call(s) · ${usage.input_tokens + (usage.cache_read_input_tokens || 0) + (usage.cache_creation_input_tokens || 0)} input / ${usage.output_tokens} output tokens · est. ${usage.cost_usd === null ? "cost unknown" : money(usage.cost_usd)}`
+      : "No Claude calls yet."),
+    el("button", { onclick: async () => {
+      if (!confirm("Delete this job, its proposal and its reminders?")) return;
+      await api("/api/jobs/" + job.id, { method: "DELETE" });
+      current = null;
+      document.getElementById("detail").replaceChildren(el("div", { class: "panel muted" }, "Deleted."));
+      loadLists();
+    } }, "Delete"));
+  parts.push(footer);
+  root.replaceChildren(...parts);
+}
+
+function renderAnalysis(job) {
+  const a = job.analysis;
+  const labels = job.evidence_labels || {};
+  const fit = el("div", { class: "panel" },
+    el("div", { class: "row" },
+      el("div", { class: "score" }, String(a.score), el("small", {}, " / 100")),
+      el("span", { class: "tag " + a.label }, LABEL_TEXT[a.label])),
+    el("p", {}, a.fit_summary));
+  for (const flag of a.red_flags) {
+    fit.append(el("div", { class: "flag " + flag.severity },
+      el("b", {}, flag.kind.replace("_", " ") + ":"), flag.note,
+      el("div", { class: "quote" }, `"${flag.quote}"`, flag.quote_checked ? "" : " (quote not found in the post)"),
+      el("div", { class: "muted" }, flag.source === "code" ? "Found by a code rule." : "Found by the AI.")));
+  }
+  for (const w of a.warnings) fit.append(el("div", { class: "flag" }, w));
+  fit.append(el("table", {},
+    el("tr", {}, el("th", {}, "Part"), el("th", {}, "Points"), el("th", {}, "Why")),
+    a.breakdown.map(b => el("tr", {}, el("td", {}, b.part), el("td", {}, `${b.points} / ${b.max}`), el("td", {}, b.reason)))));
+  if (a.budget.bid_range) {
+    const unit = a.budget.type === "hourly" ? "/hr" : "";
+    fit.append(el("p", { class: "muted" }, `Bid guidance (code): between ${money(a.budget.bid_range[0])}${unit} and ${money(a.budget.bid_range[1])}${unit}. Enter it in the platform's bid field.`));
+  }
+
+  const reqs = el("div", { class: "panel" }, el("h2", {}, "What the client asks for"), el("p", { class: "muted" }, a.job_summary));
+  reqs.append(el("table", {},
+    el("tr", {}, el("th", {}, "Requirement"), el("th", {}, "Match"), el("th", {}, "Your evidence")),
+    a.requirements.map(r => el("tr", {},
+      el("td", {}, `${r.skill} `, el("span", { class: "tag" }, r.importance === "must" ? "must" : "nice"),
+        el("div", { class: "quote" }, `"${r.quote}"`),
+        r.flags.map(f => el("div", { class: "muted" }, f === "quote_not_found" ? "Quote not in the post: not counted." :
+          f === "no_evidence" ? "The AI claimed a match without evidence: counted as missing." : "An invalid citation was removed."))),
+      el("td", { class: r.match }, MATCH_TEXT[r.match]),
+      el("td", {}, r.evidence.map(id => el("div", {}, `${id}: ${labels[id] || "?"}`)))))));
+  const asks = [];
+  if (a.client_questions.length) asks.push(el("h3", {}, "Questions the client asked"), el("ul", {}, a.client_questions.map(q => el("li", {}, q.question))));
+  if (a.required_phrases.length) asks.push(el("h3", {}, "Words the client asked for"), el("ul", {}, a.required_phrases.map(p => el("li", {}, `"${p.phrase}"`, p.quote_checked ? "" : " (not enforced: instruction not found in the post)"))));
+  if (a.questions_for_client.length) asks.push(el("h3", {}, "Questions you could ask the client"), el("ul", {}, a.questions_for_client.map(q => el("li", {}, q))));
+  reqs.append(...asks);
+
+  return [fit, reqs, renderProposal(job), ...(job.follow_ups.length ? [renderFollowUps(job)] : [])];
+}
+
+function renderProposal(job) {
+  const editable = job.stage === "new";
+  const text = el("textarea", { class: "proposal", value: job.proposal_text || "" });
+  if (!editable) text.readOnly = true;
+  const count = el("span", { class: "muted" });
+  const updateCount = () => { count.textContent = `${text.value.length} characters`; };
+  text.addEventListener("input", updateCount);
+  updateCount();
+  const error = el("div", { class: "error" });
+  const sentOn = el("input", { type: "date" });
+  const panel = el("div", { class: "panel" },
+    el("h2", {}, "Proposal ", el("span", { class: "muted" }, job.proposal_edited ? "(edited by you)" : "(AI draft: edit it, it's your name on it)")),
+    text, el("div", { class: "row spaced" }, count),
+    job.proposal_flags.map(flagBox));
+  const buttons = el("div", { class: "row spaced" },
+    el("button", { onclick: async () => { await navigator.clipboard.writeText(text.value); } }, "Copy"));
+  if (editable) {
+    buttons.append(el("button", { onclick: async () => {
+      error.textContent = "";
+      try { renderJob(await api(`/api/jobs/${job.id}/proposal`, { method: "PUT", json: { text: text.value } })); }
+      catch (e) { error.textContent = e.message; }
+    } }, "Save and check"));
+    buttons.append(el("span", { class: "grow" }), el("span", { class: "muted" }, "Sent on"), sentOn,
+      el("button", { class: "primary", disabled: !job.can_mark_sent, title: job.can_mark_sent ? "" : "Save, and fix every 'Must fix' first",
+        onclick: async () => {
+          error.textContent = "";
+          try {
+            const saved = text.value.trim() === (job.proposal_text || "").trim();
+            if (!saved) { error.textContent = "Save your changes first."; return; }
+            renderJob(await api(`/api/jobs/${job.id}/mark-sent`, { method: "POST", json: { sent_on: sentOn.value || null } }));
+            loadLists();
+          } catch (e) { error.textContent = e.message; }
+        } }, "I sent it: mark as sent"));
+  } else if (job.sent_on) {
+    buttons.append(el("span", { class: "muted" }, `Sent on ${job.sent_on}`));
+  }
+  const stage = el("div", { class: "row spaced" });
+  for (const next of STAGE_BUTTONS[job.stage] || []) {
+    stage.append(el("button", { onclick: async () => {
+      error.textContent = "";
+      try { renderJob(await api(`/api/jobs/${job.id}/stage`, { method: "POST", json: { stage: next } })); loadLists(); }
+      catch (e) { error.textContent = e.message; }
+    } }, STAGE_ACTION[next]));
+  }
+  panel.append(buttons, stage, error);
+  return panel;
+}
+
+function renderFollowUps(job) {
+  const panel = el("div", { class: "panel" }, el("h2", {}, "Follow-ups"),
+    el("p", { class: "muted" }, "Dates are worked out by code from the day you sent the proposal. Mark the job 'Client replied' to stop them."));
+  for (const f of job.follow_ups) {
+    const box = el("div", { class: "follow" },
+      el("div", { class: "row" }, el("b", { class: "grow" }, `Follow-up ${f.number}: due ${f.due_on}`), el("span", { class: "tag" }, f.status)));
+    const error = el("div", { class: "error" });
+    if (f.status === "pending") {
+      const text = el("textarea", { value: f.draft_text, placeholder: "Write your own, or let Claude draft one." });
+      const call = async (fn) => { error.textContent = ""; try { await fn(); showJob(job.id); loadLists(); } catch (e) { error.textContent = e.message; } };
+      box.append(text, f.draft_flags.map(flagBox), el("div", { class: "row spaced" },
+        el("button", { onclick: (e) => { e.target.disabled = true; call(() => api(`/api/jobs/${job.id}/follow-ups/${f.number}/draft`, { method: "POST" })); } }, "Draft with Claude"),
+        el("button", { onclick: () => call(() => api(`/api/jobs/${job.id}/follow-ups/${f.number}`, { method: "PATCH", json: { text: text.value } })) }, "Save and check"),
+        el("button", { onclick: async () => { await navigator.clipboard.writeText(text.value); } }, "Copy"),
+        el("span", { class: "grow" }),
+        el("button", { onclick: () => call(() => api(`/api/jobs/${job.id}/follow-ups/${f.number}`, { method: "PATCH", json: { status: "skipped" } })) }, "Skip"),
+        el("button", { class: "primary", onclick: () => call(() => api(`/api/jobs/${job.id}/follow-ups/${f.number}`, { method: "PATCH", json: { text: text.value, status: "done" } })) }, "I sent it")));
+    } else if (f.draft_text) {
+      box.append(el("p", { class: "muted" }, f.draft_text));
+    }
+    box.append(error);
+    panel.append(box);
+  }
+  return panel;
+}
+
+loadProfile().catch(e => { document.getElementById("profile-error").textContent = e.message; });
+loadSamples().catch(() => {});
+loadLists().catch(e => { document.getElementById("job-error").textContent = e.message; });
+</script>
+</body>
+</html>

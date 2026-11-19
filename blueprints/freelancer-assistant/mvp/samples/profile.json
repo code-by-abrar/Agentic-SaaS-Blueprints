@@ -1,0 +1,34 @@
+{
+  "name": "Hina Qureshi",
+  "headline": "Full-stack developer: React and Django web apps for small businesses",
+  "years_experience": 4,
+  "skills": ["React", "TypeScript", "Django", "Python", "PostgreSQL", "REST APIs", "Stripe payments", "Tailwind CSS"],
+  "hourly_floor_usd": 20,
+  "min_fixed_usd": 300,
+  "timezone": "Asia/Karachi",
+  "work_start": "14:00",
+  "work_end": "23:00",
+  "avoid": ["WordPress themes", "crypto trading bots", "gambling sites"],
+  "links": ["https://portfolio.example.com/hina", "https://code.example.com/hina"],
+  "portfolio": [
+    {
+      "title": "Clinic booking dashboard",
+      "summary": "React and Django app for a 3-doctor clinic. Patients book online, reception staff manage the day's schedule, and patients get an SMS reminder the day before.",
+      "skills": ["React", "Django", "PostgreSQL"],
+      "link": "https://portfolio.example.com/hina/clinic-booking"
+    },
+    {
+      "title": "Stripe subscriptions for an online course site",
+      "summary": "Added monthly plans, plan upgrades and failed-payment emails to an existing Django site with Stripe Billing and webhooks.",
+      "skills": ["Django", "Stripe payments", "REST APIs"],
+      "link": ""
+    },
+    {
+      "title": "Stock tracker for a bakery chain",
+      "summary": "TypeScript and React front end over a REST API: stock levels for 5 branches, purchase orders and a daily low-stock report.",
+      "skills": ["React", "TypeScript", "REST APIs"],
+      "link": "https://portfolio.example.com/hina/stock-tracker"
+    }
+  ],
+  "explain_language": "roman-ur"
+}

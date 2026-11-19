@@ -1,0 +1,19 @@
+React + Django developer for a clinic booking dashboard (part-time, ongoing)
+
+We run a small chain of 4 physiotherapy clinics in Ohio. Our bookings live in spreadsheets and it's a mess. We want a web dashboard where reception staff can see and manage appointments for all four clinics.
+
+What we need:
+- React front end (TypeScript preferred)
+- Django REST Framework backend with PostgreSQL
+- SMS appointment reminders through Twilio (we already have an account)
+- Nice to have: Stripe for taking deposits on bookings
+
+You must overlap at least 3 hours with US Eastern time (9am-5pm EST) for a short daily check-in.
+
+Budget: $25-$40/hr, about 20 hours a week for 3 months.
+
+In your proposal, tell us:
+1) a similar project you built, and
+2) how you would handle clinics in different time zones later.
+
+Start your proposal with the word "Physio" so we know you read this.
