@@ -1,0 +1,18 @@
+services:
+  meeting-assistant:
+    build: .
+    ports:
+      # Local only. The MVP has no login, so never expose it to a network. See SECURITY.md.
+      - "127.0.0.1:8000:8000"
+    env_file: .env
+    environment:
+      # Paths inside the container (the volume below), whatever .env says.
+      MEETING_DB_PATH: /app/state/meetings.db
+      MEETING_UPLOAD_DIR: /app/state/uploads
+      MEETING_WHISPER_CACHE_DIR: /app/state/models
+    volumes:
+      - meeting-data:/app/state
+    restart: unless-stopped
+
+volumes:
+  meeting-data:

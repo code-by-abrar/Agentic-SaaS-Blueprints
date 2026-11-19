@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Assistant (MVP)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+    --accent: #2f5bd3; --accent-text: #ffffff; --ok: #1e7a46; --warn: #a15c00; --bad: #b42318;
+    --chip: #eef1f6; --hi: #fff4c2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1c2027; --text: #e7eaf0; --muted: #9aa3b2; --line: #2e343f;
+      --accent: #7b9cff; --accent-text: #0d1220; --ok: #5cc98b; --warn: #f0b45a; --bad: #ff8a80;
+      --chip: #262c36; --hi: #4a4220;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 12px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=date], textarea, select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+  textarea { min-height: 54px; resize: vertical; }
+  .consent { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0; font-size: 13px; color: var(--text); }
+  .consent input { margin-top: 3px; }
+  button, .button { display: inline-block; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--chip); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: default; }
+  .error { color: var(--bad); font-size: 13px; margin-top: 8px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  ul.meetings { list-style: none; margin: 0; padding: 0; }
+  ul.meetings li { padding: 8px 6px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
+  ul.meetings li:hover, ul.meetings li.active { background: var(--chip); }
+  .status { font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); }
+  .status.review { color: var(--ok); } .status.failed { color: var(--bad); }
+  .bar { height: 6px; background: var(--chip); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .bar div { height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+  .warning { border-left: 3px solid var(--warn); padding: 6px 10px; margin: 8px 0; font-size: 13px; background: var(--chip); }
+  .chip { display: inline-block; font-size: 12px; padding: 0 6px; margin: 0 3px 3px 0; border-radius: 4px; background: var(--chip); color: var(--accent); cursor: pointer; border: 0; }
+  .ok { color: var(--ok); } .flag { color: var(--warn); font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  tr.rejected td { opacity: .5; text-decoration: line-through; }
+  tr.rejected td.actions { text-decoration: none; opacity: 1; }
+  td.actions { white-space: nowrap; }
+  td.actions button { margin: 0 3px 3px 0; padding: 4px 8px; }
+  .quote { font-style: italic; color: var(--muted); font-size: 13px; }
+  .transcript { max-height: 520px; overflow-y: auto; font-size: 14px; }
+  .seg { padding: 5px 8px; border-radius: 6px; }
+  .seg.hi { background: var(--hi); }
+  .seg .id { font-size: 12px; color: var(--muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .seg .who { font-weight: 600; margin-right: 4px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; }
+  .add-item { display: grid; grid-template-columns: 2fr 1fr 150px auto; gap: 6px; margin-top: 10px; }
+  @media (max-width: 700px) { .add-item { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Meeting Assistant <span class="muted">(MVP)</span></h1>
+  <p>Recording or transcript in, notes with checked action items out. Local demo only: no login, data stays in a local SQLite file.</p>
+</header>
+<main>
+  <div>
+    <form class="panel" id="upload">
+      <h2>New meeting</h2>
+      <label for="file">Recording or transcript</label>
+      <input id="file" name="file" type="file" required
+             accept=".mp3,.m4a,.mp4,.wav,.ogg,.opus,.webm,.flac,.aac,.vtt,.srt,.txt">
+      <div class="muted">Audio is transcribed on this computer. Transcripts: .vtt, .srt or .txt (see <code>samples/</code>).</div>
+      <label for="title">Title (optional)</label>
+      <input id="title" name="title" type="text" maxlength="200">
+      <label for="meeting_date">Meeting date (used to turn "by Friday" into a date)</label>
+      <input id="meeting_date" name="meeting_date" type="date">
+      <label for="attendees">Attendees (optional, comma-separated)</label>
+      <textarea id="attendees" name="attendees" placeholder="Ayesha Khan, Bilal Raza"></textarea>
+      <div class="row">
+        <div class="grow">
+          <label for="language">Spoken language</label>
+          <select id="language" name="language">
+            <option value="auto">Detect</option><option value="en">English</option><option value="ur">Urdu</option>
+          </select>
+        </div>
+        <div class="grow">
+          <label for="notes_language">Notes in</label>
+          <select id="notes_language" name="notes_language">
+            <option value="en">English</option><option value="roman-ur">Roman Urdu</option>
+            <option value="ur">Urdu</option><option value="same">Meeting's language</option>
+          </select>
+        </div>
+      </div>
+      <label class="consent"><input type="checkbox" name="consent" value="true" required>
+        <span>Everyone in this meeting agreed to it being recorded and transcribed.</span></label>
+      <button class="primary" type="submit" id="submit">Upload</button>
+      <div class="error" id="upload-error"></div>
+    </form>
+    <div class="panel">
+      <h2>Meetings</h2>
+      <ul class="meetings" id="meetings"><li class="muted">None yet.</li></ul>
+    </div>
+  </div>
+  <div id="detail"><div class="panel muted">Upload a recording or transcript, or pick a meeting.</div></div>
+</main>
+<script>
+"use strict";
+// Every piece of meeting text is set with textContent, never innerHTML:
+// transcripts come from uploaded files, so they must never become HTML.
+const RUNNING = ["queued", "transcribing", "summarizing"];
+const STATUS_TEXT = { queued: "Queued", transcribing: "Transcribing", summarizing: "Writing notes", review: "Ready for review", failed: "Failed" };
+let current = null, pollTimer = null, editing = null;
+
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== undefined && value !== null && value !== false) node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, options);
+  if (response.status === 204) return null;
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = Array.isArray(body.detail) ? body.detail.map(d => d.msg).join("; ") : body.detail;
+    throw new Error(detail || `Request failed (${response.status})`);
+  }
+  return body;
+}
+
+function fmtTime(seconds) {
+  if (seconds === null || seconds === undefined) return "";
+  const t = Math.floor(seconds), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return [h, m, s].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+function segmentChips(ids, segments) {
+  return (ids || []).map(id => {
+    const seg = segments.find(s => s.id === id);
+    const label = seg && seg.start !== null ? `${id} ${fmtTime(seg.start)}` : id;
+    return el("button", { class: "chip", type: "button", title: "Show in transcript", onclick: () => showSegment(id) }, label);
+  });
+}
+
+function showSegment(id) {
+  document.querySelectorAll(".seg.hi").forEach(n => n.classList.remove("hi"));
+  const node = document.getElementById(`seg-${id}`);
+  if (node) { node.classList.add("hi"); node.scrollIntoView({ behavior: "smooth", block: "center" }); }
+}
+
+// ---------- list ----------
+
+async function loadList() {
+  const { meetings } = await api("/api/meetings");
+  const list = document.getElementById("meetings");
+  list.replaceChildren();
+  if (!meetings.length) { list.append(el("li", { class: "muted" }, "None yet.")); return; }
+  for (const m of meetings) {
+    const todo = m.items_to_review ? ` · ${m.items_to_review} to review` : "";
+    list.append(el("li", { class: current === m.id ? "active" : "", onclick: () => openMeeting(m.id) },
+      el("div", {}, m.title || m.source_name),
+      el("div", { class: "muted" }, el("span", { class: `status ${m.status}` }, STATUS_TEXT[m.status] || m.status),
+        ` ${m.meeting_date || m.created_at.slice(0, 10)}${todo}`)));
+  }
+}
+
+// ---------- upload ----------
+
+document.getElementById("meeting_date").value = new Date().toISOString().slice(0, 10);
+document.getElementById("upload").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.target, button = document.getElementById("submit"), error = document.getElementById("upload-error");
+  error.textContent = "";
+  button.disabled = true; button.textContent = "Uploading…";
+  try {
+    const meeting = await api("/api/meetings", { method: "POST", body: new FormData(form) });
+    form.reset();
+    document.getElementById("meeting_date").value = new Date().toISOString().slice(0, 10);
+    await openMeeting(meeting.id);
+  } catch (e) {
+    error.textContent = e.message;
+  } finally {
+    button.disabled = false; button.textContent = "Upload";
+  }
+});
+
+// ---------- detail ----------
+
+async function openMeeting(id) {
+  current = id; editing = null;
+  clearTimeout(pollTimer);
+  await refresh();
+}
+
+async function refresh() {
+  if (!current) return;
+  let meeting;
+  try { meeting = await api(`/api/meetings/${current}`); }
+  catch (e) { document.getElementById("detail").replaceChildren(el("div", { class: "panel error" }, e.message)); return; }
+  if (editing === null) render(meeting);
+  await loadList();
+  clearTimeout(pollTimer);
+  if (RUNNING.includes(meeting.status)) pollTimer = setTimeout(refresh, 2000);
+}
+
+function render(m) {
+  const detail = document.getElementById("detail");
+  const head = el("div", { class: "panel" },
+    el("div", { class: "row" },
+      el("h2", { class: "grow" }, (m.notes && m.notes.title) || m.title || m.source_name),
+      el("span", { class: `status ${m.status}` }, STATUS_TEXT[m.status] || m.status)),
+    el("div", { class: "muted" },
+      [m.meeting_date, m.source_name, m.duration_seconds ? `${Math.round(m.duration_seconds / 60)} min` : null,
+       m.usage && m.usage.cost_usd !== undefined ? (m.usage.cost_usd === null ? "cost unknown" : `≈ $${m.usage.cost_usd.toFixed(3)}`) : null]
+        .filter(Boolean).join(" · ")));
+  if (m.status === "transcribing") {
+    head.append(el("div", { class: "muted" }, `Transcribing on this computer… ${Math.round(m.progress * 100)}% (the first run downloads the speech model)`),
+      el("div", { class: "bar" }, el("div", { style: `width:${Math.round(m.progress * 100)}%` })));
+  } else if (m.status === "summarizing" || m.status === "queued") {
+    head.append(el("div", { class: "muted" }, m.status === "queued" ? "Waiting for the previous job…" : "Claude is writing the notes…"));
+  } else if (m.status === "failed") {
+    head.append(el("div", { class: "error" }, m.error || "Failed."),
+      el("button", { type: "button", onclick: () => act(api(`/api/meetings/${m.id}/retry`, { method: "POST" })) }, "Retry"));
+  }
+  for (const w of m.warnings || []) head.append(el("div", { class: "warning" }, w));
+  const tools = el("div", { class: "row", style: "margin-top:10px" });
+  if (m.status === "review") tools.append(el("a", { class: "button", href: `/api/meetings/${m.id}/export.md` }, "Export minutes (.md)"));
+  tools.append(el("button", { type: "button", onclick: () => {
+    if (confirm("Delete this meeting, its transcript and its action items?"))
+      api(`/api/meetings/${m.id}`, { method: "DELETE" }).then(() => { current = null; detail.replaceChildren(); loadList(); });
+  } }, "Delete"));
+  head.append(tools);
+
+  const parts = [head];
+  if (m.notes) parts.push(renderNotes(m));
+  if (m.segments.length) parts.push(renderTranscript(m.segments));
+  detail.replaceChildren(...parts);
+}
+
+function renderNotes(m) {
+  const n = m.notes, panel = el("div", { class: "panel" });
+  panel.append(el("h3", {}, "Summary"), el("p", {}, n.summary));
+
+  if (n.decisions.length) {
+    panel.append(el("h3", {}, "Decisions"));
+    panel.append(el("ul", {}, n.decisions.map(d => el("li", {}, d.decision, " ", segmentChips(d.segments, m.segments),
+      d.quote_checked ? el("span", { class: "ok", title: "Quote found in the transcript" }, "✓")
+                      : el("div", { class: "flag" }, "⚠ " + d.flag_messages.join(" ")),
+      el("div", { class: "quote" }, d.quote ? `“${d.quote}”` : "")))));
+  }
+
+  panel.append(el("h3", {}, `Action items (${m.review.needs_review} to review)`));
+  if (m.action_items.length) {
+    const rows = m.action_items.map(item => editing === item.id ? editRow(m, item) : itemRow(m, item));
+    panel.append(el("table", {}, el("thead", {}, el("tr", {}, ["Task", "Owner", "Due", "Source", ""].map(h => el("th", {}, h)))),
+      el("tbody", {}, rows)));
+  } else {
+    panel.append(el("p", { class: "muted" }, "No action items were found."));
+  }
+  if (m.status === "review") panel.append(addItemForm(m));
+
+  if (n.open_questions.length) {
+    panel.append(el("h3", {}, "Open questions"),
+      el("ul", {}, n.open_questions.map(q => el("li", {}, q.question, " ", segmentChips(q.segments, m.segments)))));
+  }
+  if (n.topics.length) {
+    panel.append(el("h3", {}, "Discussion"));
+    for (const t of n.topics) panel.append(el("p", {}, el("strong", {}, t.title), " ", t.summary, " ", segmentChips(t.segments, m.segments)));
+  }
+  return panel;
+}
+
+function itemRow(m, item) {
+  const due = [item.due_date, item.due_text ? `(${item.due_text})` : ""].filter(Boolean).join(" ") || "–";
+  const proposedOwner = item.ai_proposal && item.ai_proposal.owner && !item.owner ? ` (AI suggested: ${item.ai_proposal.owner})` : "";
+  const setStatus = status => act(api(`/api/meetings/${m.id}/action-items/${item.id}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) }));
+  return el("tr", { class: item.status },
+    el("td", {}, item.task,
+      item.quote ? el("div", { class: "quote" }, `“${item.quote}”`) : null,
+      item.flag_messages.map(f => el("div", { class: "flag" }, "⚠ " + f)),
+      item.status === "accepted" ? el("div", { class: "ok" }, item.edited ? "✓ accepted (edited)" : "✓ accepted") : null),
+    el("td", {}, item.owner || el("span", { class: "muted" }, "Unassigned" + proposedOwner)),
+    el("td", {}, due),
+    el("td", {}, item.source === "reviewer" ? el("span", { class: "muted" }, "added by you") : segmentChips(item.segments, m.segments),
+      item.source === "ai" && item.quote_checked ? el("span", { class: "ok", title: "Quote found in the transcript" }, " ✓") : null),
+    el("td", { class: "actions" }, m.status !== "review" ? null : [
+      item.status !== "accepted" ? el("button", { type: "button", onclick: () => setStatus("accepted") }, "Accept") : null,
+      item.status !== "rejected" ? el("button", { type: "button", onclick: () => setStatus("rejected") }, "Reject") : null,
+      item.status !== "needs_review" ? el("button", { type: "button", onclick: () => setStatus("needs_review") }, "Undo") : null,
+      el("button", { type: "button", onclick: () => { editing = item.id; render(m); } }, "Edit"),
+    ]));
+}
+
+function editRow(m, item) {
+  const task = el("input", { type: "text", value: item.task, maxlength: 500 });
+  const owner = el("input", { type: "text", value: item.owner, maxlength: 80, placeholder: "Unassigned" });
+  const due = el("input", { type: "date", value: item.due_date });
+  const save = () => act(api(`/api/meetings/${m.id}/action-items/${item.id}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ task: task.value, owner: owner.value, due_date: due.value }) }).then(() => { editing = null; }));
+  return el("tr", {}, el("td", {}, task), el("td", {}, owner), el("td", {}, due), el("td", {}),
+    el("td", { class: "actions" }, el("button", { type: "button", class: "primary", onclick: save }, "Save"),
+      el("button", { type: "button", onclick: () => { editing = null; render(m); } }, "Cancel")));
+}
+
+function addItemForm(m) {
+  const task = el("input", { type: "text", placeholder: "Add an action item the AI missed", maxlength: 500 });
+  const owner = el("input", { type: "text", placeholder: "Owner", maxlength: 80 });
+  const due = el("input", { type: "date" });
+  const add = () => {
+    if (!task.value.trim()) return;
+    act(api(`/api/meetings/${m.id}/action-items`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task: task.value, owner: owner.value, due_date: due.value }) }));
+  };
+  return el("div", { class: "add-item" }, task, owner, due, el("button", { type: "button", onclick: add }, "Add"));
+}
+
+function renderTranscript(segments) {
+  return el("div", { class: "panel" }, el("h3", { style: "margin-top:0" }, `Transcript (${segments.length} segments)`),
+    el("div", { class: "transcript" }, segments.map(s => el("div", { class: "seg", id: `seg-${s.id}` },
+      el("span", { class: "id" }, [s.id, fmtTime(s.start)].filter(Boolean).join(" ")),
+      s.speaker ? el("span", { class: "who" }, `${s.speaker}:`) : null, s.text))));
+}
+
+async function act(promise) {
+  try { await promise; } catch (e) { alert(e.message); }
+  await refresh();
+}
+
+loadList().catch(() => {});
+</script>
+</body>
+</html>

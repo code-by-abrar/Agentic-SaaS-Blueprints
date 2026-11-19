@@ -1,0 +1,5 @@
+anthropic==2.8.0
+fastapi==0.162.4
+uvicorn[standard]==0.54.0
+python-multipart==0.0.34
+faster-whisper==1.2.1
