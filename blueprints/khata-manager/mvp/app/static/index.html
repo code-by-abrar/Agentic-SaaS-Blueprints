@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khata Manager Demo</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #667085; --border: #e4e7ec;
+    --accent: #0f8a5f; --accent-text: #ffffff; --bot: #f1f4f9; --warn-bg: #fff6e5; --warn-text: #7a4b00;
+    --owe: #b42318; --ok: #067647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1218; --panel: #171b23; --text: #e6e9ef; --muted: #98a2b3; --border: #2a303c;
+      --accent: #3ccf91; --accent-text: #08130e; --bot: #1f2530; --warn-bg: #3a2c10; --warn-text: #ffd58a;
+      --owe: #ff8a80; --ok: #6ce9a6;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 6px 14px; border-radius: 999px; cursor: pointer; font: inherit; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
+  #log { height: 58vh; min-height: 320px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .user { align-self: flex-end; background: var(--accent); color: var(--accent-text); border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+  .note { margin-top: 8px; font-size: 13px; background: var(--warn-bg); color: var(--warn-text); padding: 6px 10px; border-radius: 8px; }
+  .reminder { margin-top: 8px; font-size: 13px; border: 1px solid var(--border); background: var(--panel); padding: 8px 10px; border-radius: 8px; }
+  .reminder a, .reminder button { display: inline-block; margin-top: 6px; margin-right: 6px; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); background: transparent; text-decoration: none; cursor: pointer; }
+  .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+  input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+  form button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-text); font: inherit; cursor: pointer; }
+  form button:disabled { opacity: .6; cursor: wait; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+  .chips button { font-size: 13px; border: 1px dashed var(--border); background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .owe { color: var(--owe); font-weight: 600; }
+  .clear { color: var(--ok); }
+  .rowlink { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; text-align: left; }
+  .actions button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; margin: 0 4px 4px 0; }
+  .actions .yes { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .view { padding: 4px 0; overflow-x: auto; }
+  .head { padding: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+  .empty { padding: 24px; color: var(--muted); }
+  .status { font-size: 12px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bismillah General Store · Khata</h1>
+  <p class="sub">Demo of the Khata / Udhaar Manager blueprint. Write entries the way you would say them, in Roman Urdu, Urdu or English.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="chat">Chat</button>
+    <button role="tab" aria-selected="false" data-tab="khata">Khata</button>
+    <button role="tab" aria-selected="false" data-tab="pending">Pending <span id="pending-count"></span></button>
+  </div>
+
+  <section id="chat-view" class="panel">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="examples">
+      <button type="button">Hina ko 250 ka doodh diya</button>
+      <button type="button">Ahmed ne 300 wapas kiye</button>
+      <button type="button">Kis kis ka udhaar baqi hai?</button>
+      <button type="button">Bilal ko yaad dila do</button>
+      <button type="button">Sana ko 15000 ka rashan udhaar diya</button>
+    </div>
+    <form id="form">
+      <input id="input" autocomplete="off" placeholder="Masalan: Ahmed ko 500 ka saman diya" maxlength="2000" required>
+      <button id="send">Send</button>
+    </form>
+  </section>
+
+  <section id="khata-view" class="panel view" hidden></section>
+  <section id="pending-view" class="panel view" hidden></section>
+</main>
+
+<script>
+  const log = document.getElementById("log");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  const views = { chat: "chat-view", khata: "khata-view", pending: "pending-view" };
+  let conversationId = null;
+
+  const rs = (n) => "Rs " + Number(n).toLocaleString("en-US");
+  const el = (tag, attrs = {}, ...children) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") node.className = v; else if (k.startsWith("on")) node.addEventListener(k.slice(2), v); else node.setAttribute(k, v);
+    }
+    for (const child of children) node.append(child instanceof Node ? child : document.createTextNode(String(child ?? "")));
+    return node;
+  };
+
+  async function api(path, options) {
+    const res = await fetch(path, options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.detail || `Request failed (${res.status})`);
+    return body;
+  }
+
+  function addMessage(role, text) {
+    const node = el("div", { class: `msg ${role}` }, text);
+    log.append(node);
+    log.scrollTop = log.scrollHeight;
+    return node;
+  }
+
+  function addReminder(parent, r) {
+    const box = el("div", { class: "reminder" }, el("strong", {}, `Reminder for ${r.customer_name}`), el("div", {}, r.text));
+    if (r.whatsapp_url) box.append(el("a", { href: r.whatsapp_url, target: "_blank", rel: "noopener" }, "Open in WhatsApp"));
+    box.append(el("button", { type: "button", onclick: () => navigator.clipboard?.writeText(r.text) }, "Copy"));
+    parent.append(box);
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+    addMessage("user", message);
+    input.value = "";
+    send.disabled = true;
+    const pendingNode = addMessage("bot", "...");
+    try {
+      const data = await api("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversation_id: conversationId, message }),
+      });
+      conversationId = data.conversation_id;
+      pendingNode.textContent = data.reply;
+      if (data.pending_entry_ids.length) {
+        pendingNode.append(el("div", { class: "note" }, `Waiting for your confirmation: ${data.pending_entry_ids.join(", ")} (see the Pending tab)`));
+      }
+      data.reminders.forEach((r) => addReminder(pendingNode, r));
+      const u = data.usage;
+      pendingNode.append(el("div", { class: "meta" }, `tokens: ${u.input_tokens} in (${u.cache_read_input_tokens} cached), ${u.output_tokens} out`));
+      refreshPendingCount();
+    } catch (err) {
+      pendingNode.textContent = `Error: ${err.message}`;
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  });
+
+  document.getElementById("examples").addEventListener("click", (event) => {
+    if (event.target.tagName === "BUTTON") { input.value = event.target.textContent; input.focus(); }
+  });
+
+  async function showKhata() {
+    const view = document.getElementById("khata-view");
+    view.replaceChildren(el("div", { class: "empty" }, "Loading..."));
+    const data = await api("/api/customers");
+    const rows = data.customers.map((c) => el("tr", {},
+      el("td", {}, el("button", { class: "rowlink", type: "button", onclick: () => showCustomer(c.id) }, c.name), c.label ? el("div", { class: "status" }, c.label) : ""),
+      el("td", { class: "num " + (c.balance > 0 ? "owe" : "clear") }, rs(c.balance)),
+      el("td", { class: "status" }, c.pending_count ? `${c.pending_count} pending` : ""),
+    ));
+    view.replaceChildren(
+      el("div", { class: "head" }, el("strong", {}, "Customers"), el("span", {}, "Total owed to the shop: ", el("strong", { class: "owe" }, rs(data.total_owed)))),
+      el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Customer"), el("th", { class: "num" }, "Balance"), el("th", {}, ""))), el("tbody", {}, ...rows)),
+    );
+  }
+
+  async function showCustomer(id) {
+    const view = document.getElementById("khata-view");
+    const data = await api(`/api/customers/${encodeURIComponent(id)}/entries`);
+    const label = { credit: "Udhaar", payment: "Payment", reversal: "Correction" };
+    const rows = data.entries.map((e) => el("tr", {},
+      el("td", { class: "status" }, new Date(e.created_at).toLocaleString()),
+      el("td", {}, label[e.kind], e.note ? el("div", { class: "status" }, e.note) : ""),
+      el("td", { class: "num" }, (e.delta > 0 ? "+" : "−") + rs(e.amount)),
+      el("td", { class: "status" }, e.status === "confirmed" ? "" : e.status),
+    ));
+    view.replaceChildren(
+      el("div", { class: "head" },
+        el("span", {}, el("button", { class: "rowlink", type: "button", onclick: showKhata }, "← All customers"), " · ", el("strong", {}, data.customer.name)),
+        el("span", {}, "Balance: ", el("strong", { class: data.balance > 0 ? "owe" : "clear" }, rs(data.balance)))),
+      rows.length ? el("table", {}, el("tbody", {}, ...rows)) : el("div", { class: "empty" }, "No entries yet."),
+    );
+  }
+
+  async function decide(id, action) {
+    try { await api(`/api/entries/${encodeURIComponent(id)}/${action}`, { method: "POST" }); }
+    catch (err) { alert(err.message); }
+    showPending();
+  }
+
+  async function showPending() {
+    const view = document.getElementById("pending-view");
+    const data = await api("/api/pending");
+    refreshPendingCount(data.entries.length);
+    if (!data.entries.length) {
+      view.replaceChildren(el("div", { class: "empty" }, "Nothing waiting. Entries above the confirmation limit show up here."));
+      return;
+    }
+    const rows = data.entries.map((e) => el("tr", {},
+      el("td", {}, e.customer_name, e.customer_label ? el("div", { class: "status" }, e.customer_label) : ""),
+      el("td", {}, { credit: "Udhaar", payment: "Payment", reversal: "Correction" }[e.kind], el("div", { class: "status" }, e.source_text || e.note)),
+      el("td", { class: "num" }, rs(e.amount)),
+      el("td", { class: "actions" },
+        el("button", { class: "yes", type: "button", onclick: () => decide(e.id, "confirm") }, "Confirm"),
+        el("button", { type: "button", onclick: () => decide(e.id, "reject") }, "Reject")),
+    ));
+    view.replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Customer"), el("th", {}, "Entry"), el("th", { class: "num" }, "Amount"), el("th", {}, ""))), el("tbody", {}, ...rows)));
+  }
+
+  async function refreshPendingCount(count) {
+    if (count === undefined) count = (await api("/api/pending")).entries.length;
+    document.getElementById("pending-count").textContent = count ? `(${count})` : "";
+  }
+
+  document.querySelectorAll(".tabs button").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+    for (const [name, id] of Object.entries(views)) document.getElementById(id).hidden = name !== tab.dataset.tab;
+    if (tab.dataset.tab === "khata") showKhata().catch((e) => alert(e.message));
+    if (tab.dataset.tab === "pending") showPending().catch((e) => alert(e.message));
+  }));
+
+  addMessage("bot", "Assalam o Alaikum! Batayein, kis ke khate mein kya likhna hai?");
+  refreshPendingCount().catch(() => {});
+</script>
+</body>
+</html>

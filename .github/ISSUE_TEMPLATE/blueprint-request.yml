@@ -1,0 +1,47 @@
+name: Blueprint request
+description: Suggest a new agentic SaaS product to turn into a blueprint
+title: "[Blueprint request]: "
+labels: ["blueprint-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Add a 👍 reaction to existing requests you'd like too; we use reactions to choose what to build next.
+  - type: input
+    id: name
+    attributes:
+      label: Product name
+      placeholder: e.g. AI Meeting Assistant
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who has this problem, and what do they do today?
+    validations:
+      required: true
+  - type: textarea
+    id: agent
+    attributes:
+      label: What would the agent do?
+      description: The main tasks and the actions (tools) it would need.
+    validations:
+      required: true
+  - type: textarea
+    id: why-agentic
+    attributes:
+      label: Why does it need an agent?
+      description: Why isn't a single prompt or a normal app enough?
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks to think about
+      description: Money, health, legal, privacy or safety concerns, if any.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and blueprints for a duplicate.
+          required: true

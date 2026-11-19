@@ -1,0 +1,313 @@
+{
+  "about": "Sample crop guide written for this demo. It has NOT been reviewed by an agronomist and is not complete. A real product needs a guide written and signed off by plant protection experts for each region and season, with a review date on every entry.",
+  "version": "demo-2026-11",
+  "crops": {
+    "wheat": {"name_ur": "Gandum", "aliases": ["wheat", "gandum", "gehun", "kanak"]},
+    "rice": {"name_ur": "Chawal (dhaan)", "aliases": ["rice", "chawal", "chawel", "dhaan", "dhan", "munji", "paddy"]},
+    "cotton": {"name_ur": "Kapas", "aliases": ["cotton", "kapas", "phutti", "narma"]},
+    "tomato": {"name_ur": "Tamatar", "aliases": ["tomato", "tamatar", "timatar"]},
+    "potato": {"name_ur": "Aloo", "aliases": ["potato", "aloo", "alu", "aalu"]},
+    "citrus": {"name_ur": "Kinnow / Malta", "aliases": ["citrus", "kinnow", "kinno", "malta", "musammi", "mosambi", "nimbu", "lemon", "orange", "santra"]}
+  },
+  "problems": [
+    {
+      "id": "wheat-yellow-rust",
+      "crop": "wheat",
+      "kind": "fungus",
+      "name_en": "Yellow (stripe) rust",
+      "name_ur": "Peeli kungi (zard zang)",
+      "signs": [
+        "Bright yellow to orange powdery pustules in long, narrow stripes between the leaf veins",
+        "The yellow powder comes off on a finger or a white cloth",
+        "Usually starts in patches during cool, humid weather (January to March in Punjab)"
+      ],
+      "look_alikes": [
+        "Leaf (brown) rust: round orange-brown pustules scattered on the leaf, not in stripes",
+        "Nitrogen deficiency: the whole leaf turns pale, with no powder"
+      ],
+      "first_steps": [
+        "Khet ka chakkar lagayen aur dekhein ke bimari kitne hisse mein hai.",
+        "Safed kapra patti par pherein: peela powder lag jaye to ye kungi hai.",
+        "Agle season ke liye kungi se bachao wali (resistant) qisam ka beej lein."
+      ],
+      "treatment": [
+        "Bimari shuru mein pakri jaye to fungicide spray faida deta hai, jis mein propiconazole ya tebuconazole ho.",
+        "Spray ki miqdar aur waqt dawai ke label aur zila ke agriculture extension office ke mashware ke mutabiq rakhein."
+      ],
+      "uses_chemicals": true,
+      "refer_always": false,
+      "urgent": true
+    },
+    {
+      "id": "wheat-leaf-rust",
+      "crop": "wheat",
+      "kind": "fungus",
+      "name_en": "Leaf (brown) rust",
+      "name_ur": "Bhoori kungi",
+      "signs": [
+        "Small, round, orange-brown pustules scattered on the upper side of the leaf, not in stripes",
+        "Brown powder comes off on a finger",
+        "Usually appears later in the season, in warmer weather than yellow rust"
+      ],
+      "look_alikes": [
+        "Yellow (stripe) rust: yellow pustules in long stripes",
+        "Leaf spot diseases: flat brown spots with no powder"
+      ],
+      "first_steps": [
+        "Dekhein ke pattiyon par bhoora powder kitna phaila hua hai.",
+        "Agle season ke liye resistant qisam ka beej lein aur waqt par kasht karein."
+      ],
+      "treatment": [
+        "Hamla zyada ho to fungicide spray, jis mein propiconazole ya tebuconazole ho.",
+        "Spray ki miqdar aur waqt dawai ke label aur zila ke agriculture extension office ke mashware ke mutabiq rakhein."
+      ],
+      "uses_chemicals": true,
+      "refer_always": false,
+      "urgent": false
+    },
+    {
+      "id": "rice-blast",
+      "crop": "rice",
+      "kind": "fungus",
+      "name_en": "Rice blast",
+      "name_ur": "Blast (bhuraak)",
+      "signs": [
+        "Spindle or diamond-shaped spots on leaves with a grey or white centre and a brown edge",
+        "The neck under the panicle turns dark and breaks, and the grains stay empty (neck blast)"
+      ],
+      "look_alikes": [
+        "Brown spot: round to oval brown spots without a grey centre",
+        "Bacterial leaf blight: yellow stripes from the leaf tip, not separate spots"
+      ],
+      "first_steps": [
+        "Urea (nitrogen) zyada na dalein, khaad mutawazin rakhein.",
+        "Khet mein pani ki kami na hone dein.",
+        "Agle season ke liye bimari se paak beej aur resistant qisam lein."
+      ],
+      "treatment": [
+        "Fungicide spray, jis mein tricyclazole ho, khaas tor par sitta (bali) nikalne se pehle.",
+        "Spray ki miqdar aur waqt dawai ke label aur zila ke agriculture extension office ke mashware ke mutabiq rakhein."
+      ],
+      "uses_chemicals": true,
+      "refer_always": false,
+      "urgent": true
+    },
+    {
+      "id": "rice-bacterial-leaf-blight",
+      "crop": "rice",
+      "kind": "bacteria",
+      "name_en": "Bacterial leaf blight",
+      "name_ur": "Bacterial patta jhulsao",
+      "signs": [
+        "Yellow to straw-coloured stripes that start at the leaf tip or edges and move down, with wavy edges",
+        "Milky or yellowish drops on young leaves early in the morning"
+      ],
+      "look_alikes": [
+        "Nitrogen deficiency: even pale yellow colour on older leaves, no wavy stripes",
+        "Rice blast: separate diamond-shaped spots"
+      ],
+      "first_steps": [
+        "Urea (nitrogen) ki agli khoraak abhi rok dein.",
+        "Bimar khet ka pani saath wale khet mein na jane dein."
+      ],
+      "treatment": [
+        "Is bimari ka koi pakka asar-daar spray aam tor par nahi milta. Expert khet ki halat dekh kar batayega.",
+        "Agle season ke liye resistant qisam lein aur fasal ki baqiyat talf karein."
+      ],
+      "uses_chemicals": false,
+      "refer_always": true,
+      "urgent": false
+    },
+    {
+      "id": "cotton-leaf-curl-virus",
+      "crop": "cotton",
+      "kind": "virus",
+      "name_en": "Cotton leaf curl virus (CLCuV)",
+      "name_ur": "Patta maror (leaf curl) virus",
+      "signs": [
+        "Leaves curl upward or downward, become thick and leathery",
+        "Veins on the underside of the leaf become thick and dark; small leaf-like growths (enations) under the leaf",
+        "Plants stay short and give fewer bolls"
+      ],
+      "look_alikes": [
+        "Jassid damage: leaf edges turn yellow then red and curl down, veins do not thicken",
+        "Herbicide drift: twisted, strap-like new leaves on many plants at once"
+      ],
+      "first_steps": [
+        "Shuru mein nazar aane wale bimar poday ukhaar kar khet se door talf karein.",
+        "Pattiyon ke neeche safed makhi (whitefly) dekhein; yahi is virus ko phailati hai.",
+        "Khet aur khalon (kinaron) se jari-booti saaf rakhein."
+      ],
+      "treatment": [
+        "Virus ka koi ilaj spray se nahi hota.",
+        "Safed makhi ka control expert ke mashware se karein: ghalat ya baar baar spray makhi ko aur barha sakta hai."
+      ],
+      "uses_chemicals": false,
+      "refer_always": true,
+      "urgent": true
+    },
+    {
+      "id": "cotton-pink-bollworm",
+      "crop": "cotton",
+      "kind": "insect",
+      "name_en": "Pink bollworm",
+      "name_ur": "Gulabi sundi",
+      "signs": [
+        "Rosette flowers: twisted, half-open flowers held together by threads",
+        "Small exit holes in green bolls; pinkish larvae inside when the boll is opened",
+        "Stained, damaged lint"
+      ],
+      "look_alikes": [
+        "Spotted or American bollworm: bigger holes, larvae feed partly outside the boll"
+      ],
+      "first_steps": [
+        "Khet ke mukhtalif hisson se kuch hare tinde tor kar andar gulabi sundi check karein.",
+        "Pheromone traps lagayen taake hamle ka andaza ho.",
+        "Season ke baad chhatiyan aur fasal ki baqiyat khet mein na chhorein."
+      ],
+      "treatment": [
+        "Spray ka faisla nuqsan ki had (economic threshold) dekh kar expert karta hai.",
+        "Bina zaroorat spray faidemand keeron ko maar deta hai."
+      ],
+      "uses_chemicals": false,
+      "refer_always": true,
+      "urgent": false
+    },
+    {
+      "id": "tomato-early-blight",
+      "crop": "tomato",
+      "kind": "fungus",
+      "name_en": "Early blight",
+      "name_ur": "Agaiti jhulsao (early blight)",
+      "signs": [
+        "Brown spots with dark rings inside, like a target, mostly on older, lower leaves",
+        "Yellow area around the spots; badly affected leaves dry and fall",
+        "Dark, sunken spots near the stem end of fruit"
+      ],
+      "look_alikes": [
+        "Late blight: large greasy-looking patches that spread fast, white growth under the leaf in humid weather",
+        "Septoria leaf spot: many small spots with a light centre, no rings"
+      ],
+      "first_steps": [
+        "Neeche ki bimar pattiyan tor kar khet se bahar talf karein.",
+        "Pattiyon par pani na dalein, jarh (root) mein pani dein.",
+        "Podon ke darmiyan hawa ka guzar rakhein; zameen par mulch bichhayen."
+      ],
+      "treatment": [
+        "Fungicide spray, jis mein chlorothalonil ya mancozeb ho.",
+        "Spray ki miqdar, waqfa aur katai se pehle ke din dawai ke label ke mutabiq rakhein."
+      ],
+      "uses_chemicals": true,
+      "refer_always": false,
+      "urgent": false
+    },
+    {
+      "id": "potato-late-blight",
+      "crop": "potato",
+      "kind": "fungus-like (oomycete)",
+      "name_en": "Late blight",
+      "name_ur": "Pichheti jhulsao (late blight)",
+      "signs": [
+        "Large, irregular, water-soaked dark green to brown patches, often starting at the leaf edge or tip",
+        "White fuzzy growth on the underside of leaves in humid weather or early morning",
+        "Spreads through the field within days in cool, foggy weather"
+      ],
+      "look_alikes": [
+        "Early blight: smaller brown spots with target-like rings, slow spread",
+        "Frost damage: whole leaves blacken at once after a cold night, no white growth"
+      ],
+      "first_steps": [
+        "Ye bimari chand dinon mein poora khet kharab kar sakti hai: aaj hi poora khet aur saath wale khet dekhein.",
+        "Bimar podon ke hisse talf karein; khet ke kinare dher na lagayen.",
+        "Pani dene mein waqfa barhayen taake zameen aur patte zyada geele na rahein."
+      ],
+      "treatment": [
+        "Fungicide spray (masalan mancozeb wali, ya expert ki batayi hui systemic dawai).",
+        "Dhund ke mausam mein spray ka waqfa aur dawai ki miqdar label aur extension office ke mashware se rakhein."
+      ],
+      "uses_chemicals": true,
+      "refer_always": false,
+      "urgent": true
+    },
+    {
+      "id": "citrus-canker",
+      "crop": "citrus",
+      "kind": "bacteria",
+      "name_en": "Citrus canker",
+      "name_ur": "Kenkar (canker)",
+      "signs": [
+        "Raised, rough, corky brown spots with a yellow ring around them",
+        "Spots can be seen on both sides of the leaf, and also on twigs and fruit"
+      ],
+      "look_alikes": [
+        "Citrus scab: raised, wart-like spots mostly on one side, no yellow ring",
+        "Leaf miner damage: silvery winding trails inside the leaf"
+      ],
+      "first_steps": [
+        "Bimar tehniyan aur patte kaat kar bagh se bahar talf karein.",
+        "Har kat ke baad qainchi ya aara saaf karein taake bimari doosre poday tak na jaye.",
+        "Nai pattiyon par leaf miner ka hamla dekhein; ye canker ko barhata hai."
+      ],
+      "treatment": [
+        "Copper wali (copper based) dawai ka spray, khaas tor par nai pattiyan nikalte waqt.",
+        "Spray ki miqdar aur waqfa dawai ke label aur extension office ke mashware ke mutabiq rakhein."
+      ],
+      "uses_chemicals": true,
+      "refer_always": false,
+      "urgent": false
+    },
+    {
+      "id": "nitrogen-deficiency",
+      "crop": "any",
+      "kind": "nutrient",
+      "name_en": "Nitrogen deficiency",
+      "name_ur": "Nitrogen (urea) ki kami",
+      "signs": [
+        "Older, lower leaves turn evenly pale yellow first, while young leaves stay greener",
+        "On wheat and rice the yellowing starts at the leaf tip and moves down the middle of the leaf",
+        "No spots, powder, insects or wavy stripes"
+      ],
+      "look_alikes": [
+        "Waterlogging: whole plants yellow in low, wet parts of the field",
+        "Rust or blight: spots, powder or patches on the leaf"
+      ],
+      "first_steps": [
+        "Dekhein ke peelapan neeche ki purani pattiyon se shuru hua hai ya nai pattiyon se.",
+        "Khet mein pani khara to nahi? Pehle nikasi theek karein."
+      ],
+      "treatment": [
+        "Mitti ka test karwayen.",
+        "Urea ya doosri nitrogen khaad ilaqe ki sifarish ke mutabiq, qiston mein dein."
+      ],
+      "uses_chemicals": false,
+      "refer_always": false,
+      "urgent": false
+    },
+    {
+      "id": "aphids",
+      "crop": "any",
+      "kind": "insect",
+      "name_en": "Aphids",
+      "name_ur": "Tela (aphid)",
+      "signs": [
+        "Clusters of tiny, soft green, black or brown insects on young shoots, ears or the underside of leaves",
+        "Sticky honeydew on leaves, sometimes black sooty mould on it",
+        "Curled young leaves"
+      ],
+      "look_alikes": [
+        "Whitefly: tiny white flying insects that rise when the plant is shaken",
+        "Jassid: small, wedge-shaped green insects that move sideways"
+      ],
+      "first_steps": [
+        "Laal dhabbon wali bhoondi (ladybird) aur doosre faidemand keere dekhein; ye tela khate hain.",
+        "Thore hamle par aksar spray ki zaroorat nahi hoti."
+      ],
+      "treatment": [
+        "Spray sirf tab, jab hamla nuqsan ki had se barh jaye. Dawai aur miqdar expert ya extension office se poochein."
+      ],
+      "uses_chemicals": false,
+      "refer_always": false,
+      "urgent": false
+    }
+  ]
+}

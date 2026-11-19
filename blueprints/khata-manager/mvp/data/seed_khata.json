@@ -1,0 +1,51 @@
+[
+  {
+    "id": "C-001",
+    "name": "Ahmed Raza",
+    "label": "gali 3",
+    "phone": "0399-0000101",
+    "entries": [
+      {"kind": "credit", "amount": 1200, "days_ago": 12, "note": "atta 10 kg"},
+      {"kind": "payment", "amount": 500, "days_ago": 5, "note": ""},
+      {"kind": "credit", "amount": 450, "days_ago": 2, "note": "ghee 1 kg"}
+    ]
+  },
+  {
+    "id": "C-002",
+    "name": "Ahmed",
+    "label": "doodh wala",
+    "phone": "0399-0000102",
+    "entries": [
+      {"kind": "credit", "amount": 800, "days_ago": 4, "note": "cheeni, chai"}
+    ]
+  },
+  {
+    "id": "C-003",
+    "name": "Sana Bibi",
+    "label": "",
+    "phone": "0399-0000103",
+    "entries": [
+      {"kind": "credit", "amount": 2500, "days_ago": 20, "note": "rashan"},
+      {"kind": "payment", "amount": 2500, "days_ago": 3, "note": ""}
+    ]
+  },
+  {
+    "id": "C-004",
+    "name": "Bilal Khan",
+    "label": "",
+    "phone": "0399-0000104",
+    "entries": [
+      {"kind": "credit", "amount": 3200, "days_ago": 40, "note": "mahine ka rashan"},
+      {"kind": "credit", "amount": 1800, "days_ago": 25, "note": "chawal, daal"}
+    ]
+  },
+  {
+    "id": "C-005",
+    "name": "Hina Tariq",
+    "label": "",
+    "phone": "",
+    "entries": [
+      {"kind": "credit", "amount": 300, "days_ago": 1, "note": "anday, double roti"}
+    ]
+  }
+]

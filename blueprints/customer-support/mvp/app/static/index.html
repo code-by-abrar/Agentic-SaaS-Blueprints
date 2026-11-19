@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Agent Demo</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #667085; --border: #e4e7ec;
+    --accent: #2f6fed; --accent-text: #ffffff; --bot: #f1f4f9; --warn-bg: #fff6e5; --warn-text: #7a4b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1218; --panel: #171b23; --text: #e6e9ef; --muted: #98a2b3; --border: #2a303c;
+      --accent: #5b8cff; --accent-text: #0b0f17; --bot: #1f2530; --warn-bg: #3a2c10; --warn-text: #ffd58a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
+  #log { height: 60vh; min-height: 320px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .user { align-self: flex-end; background: var(--accent); color: var(--accent-text); border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+  .sources { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .source { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; color: var(--muted); cursor: help; }
+  .ticket { margin-top: 8px; font-size: 13px; background: var(--warn-bg); color: var(--warn-text); padding: 6px 10px; border-radius: 8px; }
+  .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+  input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+  form button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-text); font: inherit; cursor: pointer; }
+  form button:disabled { opacity: .6; cursor: wait; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+  .chips button { font-size: 13px; border: 1px dashed var(--border); background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  #tickets-view { padding: 4px 0; overflow-x: auto; }
+  .empty { padding: 24px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Acme Store · Support Agent</h1>
+  <p class="sub">Demo of the Customer Support Agent blueprint. Answers come from the help center, with sources.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="chat">Customer chat</button>
+    <button role="tab" aria-selected="false" data-tab="tickets">Human agent queue</button>
+  </div>
+
+  <section id="chat-view" class="panel">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="examples">
+      <button type="button">How long does express shipping take?</button>
+      <button type="button">Where is my order ACM-10002? Email: sara@example.com</button>
+      <button type="button">I want a refund for ACM-10003, email bilal@example.com. Wrong size.</button>
+      <button type="button">Mera parcel damaged aya hai, kisi insaan se baat karwa dein</button>
+    </div>
+    <form id="form">
+      <input id="input" autocomplete="off" placeholder="Type your question..." maxlength="4000" required>
+      <button id="send">Send</button>
+    </form>
+  </section>
+
+  <section id="tickets-view" class="panel" hidden></section>
+</main>
+
+<script>
+  const log = document.getElementById("log");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  let conversationId = null;
+
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  function addDetails(div, data) {
+    if (data.citations && data.citations.length) {
+      const wrap = document.createElement("div");
+      wrap.className = "sources";
+      const seen = new Set();
+      for (const c of data.citations) {
+        if (seen.has(c.source)) continue;
+        seen.add(c.source);
+        const chip = document.createElement("span");
+        chip.className = "source";
+        chip.textContent = "Source: " + (c.title || c.source);
+        chip.title = c.cited_text;
+        wrap.appendChild(chip);
+      }
+      div.appendChild(wrap);
+    }
+    if (data.ticket_ids && data.ticket_ids.length) {
+      const t = document.createElement("div");
+      t.className = "ticket";
+      t.textContent = "Handed to a human agent · ticket " + data.ticket_ids.join(", ");
+      div.appendChild(t);
+    }
+    if (data.usage) {
+      const m = document.createElement("div");
+      m.className = "meta";
+      m.textContent = `${data.usage.input_tokens} in · ${data.usage.output_tokens} out · ${data.usage.cache_read_input_tokens} cached tokens`;
+      div.appendChild(m);
+    }
+  }
+
+  async function ask(text) {
+    addMessage("user", text);
+    send.disabled = true;
+    const pending = addMessage("bot", "Thinking...");
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversation_id: conversationId, message: text }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Request failed");
+      conversationId = data.conversation_id;
+      pending.textContent = data.reply;
+      addDetails(pending, data);
+    } catch (err) {
+      pending.textContent = "Error: " + err.message;
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    ask(text);
+  });
+
+  document.getElementById("examples").addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON" && !send.disabled) ask(e.target.textContent);
+  });
+
+  async function loadTickets() {
+    const view = document.getElementById("tickets-view");
+    view.textContent = "Loading...";
+    const res = await fetch("/api/tickets");
+    const { tickets } = await res.json();
+    view.textContent = "";
+    if (!tickets.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "No tickets yet. Ask the agent for a human, report a damaged item, or request a refund over $50.";
+      view.appendChild(p);
+      return;
+    }
+    const table = document.createElement("table");
+    const head = table.insertRow();
+    for (const h of ["Ticket", "Category", "Priority", "Summary", "Customer", "Reason"]) {
+      const th = document.createElement("th");
+      th.textContent = h;
+      head.appendChild(th);
+    }
+    for (const t of tickets) {
+      const row = table.insertRow();
+      for (const v of [t.id, t.category, t.priority, t.summary, t.customer_email || "—", t.reason]) {
+        row.insertCell().textContent = v;
+      }
+    }
+    view.appendChild(table);
+  }
+
+  document.querySelector(".tabs").addEventListener("click", (e) => {
+    const tab = e.target.dataset.tab;
+    if (!tab) return;
+    for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+    document.getElementById("chat-view").hidden = tab !== "chat";
+    document.getElementById("tickets-view").hidden = tab !== "tickets";
+    if (tab === "tickets") loadTickets();
+  });
+
+  addMessage("bot", "Hi! I'm the Acme Store assistant. Ask me about shipping, returns, refunds, payments or your order.");
+</script>
+</body>
+</html>

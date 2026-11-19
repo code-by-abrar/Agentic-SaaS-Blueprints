@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ACM-10001",
+    "email": "ayesha@example.com",
+    "status": "processing",
+    "items": [{"name": "Wireless Mouse", "qty": 1, "price": 18.50}],
+    "total": 18.50,
+    "currency": "USD",
+    "ordered_days_ago": 0
+  },
+  {
+    "id": "ACM-10002",
+    "email": "sara@example.com",
+    "status": "shipped",
+    "items": [{"name": "Running Shoes", "qty": 1, "price": 64.00}],
+    "total": 64.00,
+    "currency": "USD",
+    "ordered_days_ago": 2,
+    "carrier": "FastShip",
+    "tracking_number": "FS123456789"
+  },
+  {
+    "id": "ACM-10003",
+    "email": "bilal@example.com",
+    "status": "delivered",
+    "items": [{"name": "Cotton T-Shirt", "qty": 2, "price": 12.00}],
+    "total": 24.00,
+    "currency": "USD",
+    "ordered_days_ago": 9,
+    "delivered_days_ago": 5,
+    "carrier": "FastShip",
+    "tracking_number": "FS987654321"
+  },
+  {
+    "id": "ACM-10004",
+    "email": "omar@example.com",
+    "status": "delivered",
+    "items": [{"name": "Bluetooth Speaker", "qty": 1, "price": 129.00}],
+    "total": 129.00,
+    "currency": "USD",
+    "ordered_days_ago": 12,
+    "delivered_days_ago": 8,
+    "carrier": "FastShip",
+    "tracking_number": "FS555000111"
+  },
+  {
+    "id": "ACM-10005",
+    "email": "hina@example.com",
+    "status": "delivered",
+    "items": [{"name": "Desk Lamp", "qty": 1, "price": 35.00}],
+    "total": 35.00,
+    "currency": "USD",
+    "ordered_days_ago": 50,
+    "delivered_days_ago": 45,
+    "carrier": "FastShip",
+    "tracking_number": "FS222333444"
+  },
+  {
+    "id": "ACM-10006",
+    "email": "zain@example.com",
+    "status": "cancelled",
+    "items": [{"name": "Phone Case", "qty": 1, "price": 9.99}],
+    "total": 9.99,
+    "currency": "USD",
+    "ordered_days_ago": 3
+  }
+]

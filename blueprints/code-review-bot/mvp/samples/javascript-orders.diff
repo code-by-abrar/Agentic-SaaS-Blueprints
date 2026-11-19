@@ -1,0 +1,33 @@
+diff --git a/src/orders.js b/src/orders.js
+new file mode 100644
+index 0000000..ae28e35
+--- /dev/null
++++ b/src/orders.js
+@@ -0,0 +1,12 @@
++import { db } from "./db.js";
++import { sendCancellationEmail } from "./email.js";
++
++export async function cancelOrder(orderId, userId) {
++  const order = await db.orders.findById(orderId);
++  if (order.status === "shipped") {
++    throw new Error("Shipped orders can't be cancelled");
++  }
++  db.orders.update(orderId, { status: "cancelled" });
++  sendCancellationEmail(order.customerEmail);
++  return { ok: true };
++}
+diff --git a/src/pagination.js b/src/pagination.js
+index 811945c..642ee04 100644
+--- a/src/pagination.js
++++ b/src/pagination.js
+@@ -1,4 +1,9 @@
+ export function paginate(items, page, pageSize) {
+   const start = (page - 1) * pageSize;
+-  return items.slice(start, start + pageSize);
++  const end = start + pageSize + 1;
++  return items.slice(start, end);
++}
++
++export function totalPages(items, pageSize) {
++  return Math.floor(items.length / pageSize);
+ }

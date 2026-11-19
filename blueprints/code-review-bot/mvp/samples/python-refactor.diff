@@ -1,0 +1,45 @@
+diff --git a/tests/test_text.py b/tests/test_text.py
+new file mode 100644
+index 0000000..c804577
+--- /dev/null
++++ b/tests/test_text.py
+@@ -0,0 +1,13 @@
++from utils.text import slug, slugify
++
++
++def test_slugify_basic():
++    assert slugify("Hello, World!") == "hello-world"
++
++
++def test_slugify_collapses_separators():
++    assert slugify("  a -- b__c  ") == "a-b-c"
++
++
++def test_old_name_still_works():
++    assert slug("Hello World") == "hello-world"
+diff --git a/utils/text.py b/utils/text.py
+index 12fe98c..8c5a08f 100644
+--- a/utils/text.py
++++ b/utils/text.py
+@@ -1,9 +1,12 @@
+-def slug(s):
+-    s = s.lower().strip()
+-    out = ""
+-    for ch in s:
+-        if ch.isalnum():
+-            out += ch
+-        elif out and out[-1] != "-":
+-            out += "-"
+-    return out.strip("-")
++import re
++
++_SEPARATORS = re.compile(r"[\W_]+")
++
++
++def slugify(text: str) -> str:
++    """Turn "Hello, World!" into "hello-world"."""
++    return _SEPARATORS.sub("-", text.lower()).strip("-")
++
++
++# Kept so existing callers keep working.
++slug = slugify

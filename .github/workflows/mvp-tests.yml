@@ -1,0 +1,51 @@
+name: MVP tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Find MVPs
+    runs-on: ubuntu-latest
+    outputs:
+      mvps: ${{ steps.find.outputs.mvps }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: find
+        # Every blueprints/<name>/mvp folder with a requirements-dev.txt gets tested.
+        run: |
+          mvps=$(find blueprints -mindepth 3 -maxdepth 3 -path '*/mvp/requirements-dev.txt' -printf '%h\n' \
+            | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "mvps=$mvps" >> "$GITHUB_OUTPUT"
+          echo "Found: $mvps"
+
+  test:
+    name: ${{ matrix.mvp }} (Python ${{ matrix.python }})
+    needs: discover
+    if: needs.discover.outputs.mvps != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mvp: ${{ fromJson(needs.discover.outputs.mvps) }}
+        python: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: ${{ matrix.mvp }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.mvp }}/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      # Tests must not need an API key; make sure none leaks in.
+      - run: pytest
+        env:
+          ANTHROPIC_API_KEY: ""
