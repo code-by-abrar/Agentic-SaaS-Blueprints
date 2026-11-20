@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Docs Generator (MVP)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+    --accent: #2f5bd3; --accent-text: #ffffff; --ok: #1e7a46; --warn: #a15c00; --bad: #b42318;
+    --chip: #eef1f6; --code: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1c2027; --text: #e7eaf0; --muted: #9aa3b2; --line: #2e343f;
+      --accent: #7b9cff; --accent-text: #0d1220; --ok: #5cc98b; --warn: #f0b45a; --bad: #ff8a80;
+      --chip: #262c36; --code: #232832;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], textarea, select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+  input[type=file] { font-size: 13px; max-width: 100%; }
+  textarea { min-height: 60px; resize: vertical; }
+  textarea.readme { font: 12.5px/1.5 ui-monospace, Consolas, monospace; min-height: 460px; }
+  button { display: inline-block; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--chip); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.tab.active { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .55; cursor: default; }
+  .error { color: var(--bad); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+  .muted { color: var(--muted); font-size: 13px; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { padding: 8px 6px; border-bottom: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
+  ul.list li.pick { cursor: pointer; }
+  ul.list li.pick:hover, ul.list li.active { background: var(--chip); }
+  .tag { font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); margin-left: 4px; white-space: nowrap; }
+  .tag.ready { color: var(--ok); } .tag.failed, .tag.blocking { color: var(--bad); } .tag.warning { color: var(--warn); }
+  .flag { border-left: 3px solid var(--warn); padding: 6px 10px; margin: 6px 0; font-size: 13px; background: var(--chip); overflow-wrap: anywhere; }
+  .flag.blocking { border-color: var(--bad); }
+  .flag button { padding: 1px 7px; font-size: 12px; margin-left: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; }
+  .spaced { margin-top: 10px; }
+  .sources label { display: inline-flex; gap: 4px; align-items: center; margin: 0 12px 0 0; color: var(--text); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .chip { font: 12px ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 4px; background: var(--chip); color: var(--muted); }
+  details { margin: 6px 0; font-size: 13px; }
+  details summary { cursor: pointer; color: var(--muted); }
+  .md { overflow-wrap: anywhere; }
+  .md h1 { font-size: 24px; margin: 4px 0 10px; } .md h2 { font-size: 19px; margin: 22px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .md h3 { font-size: 16px; margin: 18px 0 6px; } .md h4, .md h5, .md h6 { font-size: 14px; margin: 14px 0 6px; }
+  .md p, .md ul, .md ol, .md blockquote { margin: 8px 0; }
+  .md code { font: 12.5px ui-monospace, Consolas, monospace; background: var(--code); padding: 1px 4px; border-radius: 4px; }
+  .md pre { background: var(--code); padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
+  .md pre code { background: none; padding: 0; }
+  .md table { border-collapse: collapse; font-size: 13.5px; display: block; overflow-x: auto; }
+  .md th, .md td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+  .md blockquote { border-left: 3px solid var(--line); padding-left: 10px; color: var(--muted); }
+  .md .local-link { text-decoration: underline dotted; color: var(--accent); }
+  .md a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Docs Generator <span class="muted">(MVP)</span></h1>
+  <p>A repository in: a README and an API reference, checked against the code. You review and edit them, then download a zip and commit it yourself. The app never runs the repository's code. Local demo only: no login.</p>
+</header>
+<main>
+  <div>
+    <form class="panel" id="new-form">
+      <h2>New docs</h2>
+      <div class="sources" id="sources">
+        <label><input type="radio" name="source" value="sample" checked> Sample</label>
+        <label><input type="radio" name="source" value="upload"> Zip file</label>
+        <label id="github-choice"><input type="radio" name="source" value="github"> GitHub</label>
+      </div>
+      <div data-source="sample">
+        <label for="sample">Sample repository</label>
+        <select id="sample"></select>
+      </div>
+      <div data-source="upload" hidden>
+        <label for="zip">Repository as a .zip (secrets files like .env are never read)</label>
+        <input id="zip" type="file" accept=".zip,application/zip">
+      </div>
+      <div data-source="github" hidden>
+        <label for="url">Public GitHub repository</label>
+        <input id="url" type="text" maxlength="400" placeholder="https://github.com/owner/repo">
+      </div>
+      <label for="audience">README written for</label>
+      <select id="audience">
+        <option value="users">Users: install, run, use</option>
+        <option value="contributors">Contributors: also code layout and tests</option>
+      </select>
+      <label for="notes">Notes for the writer (optional)</label>
+      <textarea id="notes" maxlength="2000" placeholder="What the code can't tell: who uses it, how to get an API key, what is not finished..."></textarea>
+      <div class="spaced"><button class="primary" type="submit" id="create">Write docs</button></div>
+      <div class="error" id="new-error"></div>
+    </form>
+
+    <section class="panel">
+      <h2>Projects</h2>
+      <ul class="list" id="projects"><li class="muted">None yet.</li></ul>
+    </section>
+  </div>
+  <div id="detail"><div class="panel muted">Pick a sample (or upload a zip) and press "Write docs".</div></div>
+</main>
+<script>
+"use strict";
+// Repository text and Claude's output are untrusted: a README in the repository may hold
+// HTML or text aimed at AI tools. Everything is set with textContent or built with
+// createElement, never innerHTML, and only http(s) links become clickable.
+const RUNNING = ["queued", "fetching", "writing"];
+const STATUS_TEXT = { queued: "Queued", fetching: "Downloading from GitHub", writing: "Writing the docs", ready: "Ready to review", failed: "Failed" };
+const SOURCE_TEXT = { sample: "Sample", upload: "Zip", github: "GitHub" };
+let current = null, pollTimer = null, readmeMode = "preview";
+
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key === "value") node.value = value;
+    else if (value !== undefined && value !== null && value !== false) node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+async function api(path, options = {}) {
+  if (options.json !== undefined) {
+    options = { ...options, body: JSON.stringify(options.json), headers: { "Content-Type": "application/json" } };
+    delete options.json;
+  }
+  const response = await fetch(path, options);
+  if (response.status === 204) return null;
+  const type = response.headers.get("content-type") || "";
+  const body = type.includes("json") ? await response.json().catch(() => ({})) : await response.text();
+  if (!response.ok) {
+    const detail = Array.isArray(body.detail)
+      ? body.detail.map(d => `${(d.loc || []).slice(1).join(".")}: ${d.msg}`).join("\n") : body.detail;
+    throw new Error(detail || `Request failed (${response.status})`);
+  }
+  return body;
+}
+
+// ---------- a small, safe Markdown renderer (preview only) ----------
+
+function safeHref(target) { return /^https?:\/\//i.test(target) ? target : null; }
+
+function inline(text) {
+  const out = [];
+  const re = /(`+)(.+?)\1(?!`)|(!?)\[([^\]]*)\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)|\*\*(.+?)\*\*|(?<![\w*])\*(?!\s)(.+?)\*(?![\w*])|(?<![A-Za-z0-9_])_(?!\s)(.+?)_(?![A-Za-z0-9_])/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m[1]) out.push(el("code", {}, m[2].length > 2 && m[2].startsWith(" ") && m[2].endsWith(" ") ? m[2].slice(1, -1) : m[2]));
+    else if (m[5] !== undefined) {
+      const href = safeHref(m[5]);
+      if (m[3]) out.push(el("span", { class: "muted", title: m[5] }, `[image: ${m[4] || m[5]}]`));
+      else if (href) out.push(el("a", { href, target: "_blank", rel: "noopener noreferrer nofollow" }, inline(m[4])));
+      else out.push(el("span", { class: "local-link", title: `Link to ${m[5]} in the repository` }, inline(m[4])));
+    }
+    else if (m[6] !== undefined) out.push(el("strong", {}, inline(m[6])));
+    else out.push(el("em", {}, inline(m[7] !== undefined ? m[7] : m[8])));
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+function splitRow(row) {
+  return row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"));
+}
+
+function renderMarkdown(md) {
+  const root = el("div", { class: "md" });
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const isBlockStart = (line) => /^ {0,3}(`{3,}|~{3,}|#{1,6}\s|>|([-*+]|\d+[.)])\s)/.test(line);
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const fence = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (fence) {
+      const body = [];
+      i++;
+      while (i < lines.length && !(lines[i].trim().startsWith(fence[1][0].repeat(fence[1].length)) && /^ {0,3}[`~]+\s*$/.test(lines[i]))) body.push(lines[i++]);
+      i++;
+      root.append(el("pre", {}, el("code", {}, body.join("\n"))));
+      continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const heading = line.match(/^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if (heading) { root.append(el("h" + heading[1].length, {}, inline(heading[2]))); i++; continue; }
+    if (/^ {0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { root.append(el("hr")); i++; continue; }
+    if (line.includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+      const table = el("table"), head = el("tr"), body = el("tbody");
+      splitRow(line).forEach(c => head.append(el("th", {}, inline(c))));
+      i += 2;
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+        const tr = el("tr");
+        splitRow(lines[i]).forEach(c => tr.append(el("td", {}, inline(c))));
+        body.append(tr);
+        i++;
+      }
+      table.append(el("thead", {}, head), body);
+      root.append(table);
+      continue;
+    }
+    const item = line.match(/^\s*([-*+]|\d+[.)])\s+(.*)$/);
+    if (item) {
+      const list = el(/\d/.test(item[1]) ? "ol" : "ul");
+      while (i < lines.length) {
+        const next = lines[i].match(/^\s*([-*+]|\d+[.)])\s+(.*)$/);
+        if (next) { list.append(el("li", {}, inline(next[2]))); i++; }
+        else if (lines[i].trim() && /^\s{2,}/.test(lines[i]) && list.lastChild) { list.lastChild.append(" ", ...inline(lines[i].trim())); i++; }
+        else break;
+      }
+      root.append(list);
+      continue;
+    }
+    if (/^ {0,3}>/.test(line)) {
+      const quoted = [];
+      while (i < lines.length && /^ {0,3}>/.test(lines[i])) quoted.push(lines[i++].replace(/^ {0,3}>\s?/, ""));
+      root.append(el("blockquote", {}, renderMarkdown(quoted.join("\n"))));
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !(para.length && isBlockStart(lines[i]))) para.push(lines[i++].trim());
+    root.append(el("p", {}, inline(para.join(" "))));
+  }
+  return root;
+}
+
+// ---------- new project ----------
+
+function chosenSource() { return document.querySelector("input[name=source]:checked").value; }
+
+document.getElementById("sources").onchange = () => {
+  for (const box of document.querySelectorAll("[data-source]")) box.hidden = box.dataset.source !== chosenSource();
+};
+
+async function loadSetup() {
+  const [{ samples }, health] = await Promise.all([api("/api/samples"), api("/health")]);
+  const select = document.getElementById("sample");
+  select.replaceChildren(...samples.map(name => el("option", { value: name }, name)));
+  if (!health.github) document.getElementById("github-choice").hidden = true;
+}
+
+document.getElementById("new-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("new-error"), button = document.getElementById("create");
+  error.textContent = "";
+  button.disabled = true;
+  const audience = document.getElementById("audience").value, notes = document.getElementById("notes").value;
+  try {
+    let project;
+    const source = chosenSource();
+    if (source === "upload") {
+      const file = document.getElementById("zip").files[0];
+      if (!file) throw new Error("Choose a .zip file first.");
+      const form = new FormData();
+      form.append("file", file);
+      form.append("audience", audience);
+      form.append("notes", notes);
+      project = await api("/api/projects/upload", { method: "POST", body: form });
+    } else {
+      project = await api("/api/projects", { method: "POST", json: {
+        source, sample: document.getElementById("sample").value, url: document.getElementById("url").value, audience, notes,
+      } });
+    }
+    readmeMode = "preview";
+    showProject(project.id);
+    loadProjects();
+  } catch (e) { error.textContent = e.message; }
+  finally { button.disabled = false; }
+};
+
+async function loadProjects() {
+  const { projects } = await api("/api/projects");
+  const list = document.getElementById("projects");
+  list.replaceChildren();
+  if (!projects.length) { list.append(el("li", { class: "muted" }, "None yet.")); return; }
+  for (const p of projects) {
+    list.append(el("li", { class: "pick" + (current && current.id === p.id ? " active" : ""), onclick: () => { readmeMode = "preview"; showProject(p.id); } },
+      el("div", {}, p.project_name || p.source_label),
+      el("div", { class: "muted" }, SOURCE_TEXT[p.source], el("span", { class: "tag " + p.status }, STATUS_TEXT[p.status]),
+        p.readme_edited ? el("span", { class: "tag" }, "edited") : null)));
+  }
+}
+
+// ---------- one project ----------
+
+async function showProject(id) {
+  clearTimeout(pollTimer);
+  try { current = await api(`/api/projects/${id}`); }
+  catch (e) { document.getElementById("detail").replaceChildren(el("div", { class: "panel error" }, e.message)); return; }
+  renderProject(current);
+  if (RUNNING.includes(current.status)) pollTimer = setTimeout(() => showProject(id).then(loadProjects), 1500);
+}
+
+function cost(usage) {
+  if (!usage || !usage.model_calls) return "no Claude calls yet";
+  const money = usage.cost_usd === null ? "cost unknown" : "about $" + usage.cost_usd.toFixed(4);
+  return `${usage.model_calls} Claude call(s): ${usage.input_tokens + usage.cache_read_input_tokens + usage.cache_creation_input_tokens} tokens in ` +
+    `(${usage.cache_read_input_tokens} from the cache), ${usage.output_tokens} out, ${money}`;
+}
+
+function renderProject(p) {
+  const detail = document.getElementById("detail");
+  const head = el("div", { class: "panel" },
+    el("div", { class: "row" }, el("h2", { class: "grow" }, p.project_name || p.source_label), el("span", { class: "tag " + p.status }, STATUS_TEXT[p.status])),
+    el("div", { class: "muted" }, `${SOURCE_TEXT[p.source]}: ${p.source_label} · for ${p.audience} · ${cost(p.usage)}`));
+  const parts = [head];
+  if (RUNNING.includes(p.status)) {
+    head.append(el("p", {}, p.status === "fetching" ? "Downloading the repository from GitHub..."
+      : "Claude is reading the repository and writing the docs in one call. This usually takes one to three minutes."));
+  } else if (p.status === "failed") {
+    const error = el("div", { class: "error" });
+    head.append(el("div", { class: "error" }, p.error || "Failed."), el("div", { class: "row spaced" },
+      el("button", { class: "primary", onclick: async () => { try { await api(`/api/projects/${p.id}/retry`, { method: "POST" }); showProject(p.id); loadProjects(); } catch (e) { error.textContent = e.message; } } }, "Retry"),
+      deleteButton(p, error)), error);
+  } else if (p.status === "ready") {
+    parts.push(renderActions(p), renderChecks(p), renderReadme(p), renderFeatures(p), renderFiles(p));
+  }
+  if (p.stats && p.stats.files !== undefined) parts.push(renderBasis(p));
+  detail.replaceChildren(...parts);
+}
+
+function deleteButton(p, error) {
+  return el("button", { onclick: async () => {
+    if (!confirm("Delete this project, its copy of the repository and the docs?")) return;
+    try { await api(`/api/projects/${p.id}`, { method: "DELETE" }); current = null; document.getElementById("detail").replaceChildren(); loadProjects(); }
+    catch (e) { error.textContent = e.message; }
+  } }, "Delete");
+}
+
+async function download(p, error) {
+  error.textContent = "";
+  const response = await fetch(`/api/projects/${p.id}/export`);
+  if (!response.ok) { error.textContent = (await response.json().catch(() => ({}))).detail || "Export failed."; return; }
+  const name = (response.headers.get("content-disposition") || "").match(/filename="([^"]+)"/);
+  const url = URL.createObjectURL(await response.blob());
+  const link = el("a", { href: url, download: name ? name[1] : "docs.zip" });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function renderActions(p) {
+  const error = el("div", { class: "error" });
+  const audience = el("select", {}, el("option", { value: "users" }, "Users"), el("option", { value: "contributors" }, "Contributors"));
+  audience.value = p.audience;
+  const notes = el("textarea", { value: p.dev_notes, maxlength: 2000, placeholder: "Notes for the writer" });
+  const discard = el("input", { type: "checkbox" });
+  const blocking = p.flags.concat(p.page_flags).filter(f => f.blocking).length;
+  return el("div", { class: "panel" },
+    el("div", { class: "row" },
+      el("button", { class: "primary", disabled: !p.can_export, onclick: () => download(p, error) }, "Download zip"),
+      el("span", { class: "muted grow" }, p.can_export ? "README.md, docs/ (API reference) and mkdocs.yml. Unzip at the root of your repository and review the diff."
+        : `Fix the ${blocking} blocking problem(s) below first.`),
+      deleteButton(p, error)),
+    el("details", {}, el("summary", {}, "Regenerate (another audience, new notes)"),
+      el("label", {}, "Written for"), audience, el("label", {}, "Notes for the writer"), notes,
+      p.readme_edited ? el("label", {}, discard, " Replace my edits to the README") : null,
+      el("div", { class: "spaced" }, el("button", { onclick: async () => {
+        try {
+          await api(`/api/projects/${p.id}/regenerate`, { method: "POST", json: { audience: audience.value, notes: notes.value, discard_edits: discard.checked } });
+          readmeMode = "preview"; showProject(p.id); loadProjects();
+        } catch (e) { error.textContent = e.message; }
+      } }, "Regenerate"))),
+    error);
+}
+
+function flagBox(f, onLine) {
+  return el("div", { class: "flag" + (f.blocking ? " blocking" : "") },
+    el("b", {}, f.blocking ? "Blocking: " : "Check: "), f.message, f.detail ? el("div", { class: "muted" }, f.detail) : null,
+    f.line && onLine ? el("button", { onclick: () => onLine(f.line) }, `line ${f.line}`) : null);
+}
+
+function renderChecks(p) {
+  const panel = el("div", { class: "panel" }, el("h2", {}, "Checks"));
+  const flags = p.flags.concat(p.page_flags);
+  if (!flags.length) panel.append(el("p", { class: "muted" }, "No problems found. Code checked every command, path, link, name and route against the repository."));
+  for (const f of flags) panel.append(flagBox(f, (line) => { readmeMode = "edit"; renderProject(current); goToLine(line); }));
+  const questions = (p.docs && p.docs.open_questions) || [];
+  if (questions.length) {
+    panel.append(el("h2", { class: "spaced" }, "Questions for you"),
+      el("p", { class: "muted" }, "Things a README should say that the repository doesn't tell. Answer them in the README, or in the notes and regenerate."),
+      el("ul", {}, questions.map(q => el("li", {}, q))));
+  }
+  if (p.run_notes.length) panel.append(el("details", {}, el("summary", {}, "What code left out of Claude's answer"), el("ul", {}, p.run_notes.map(n => el("li", {}, n.message)))));
+  return panel;
+}
+
+function goToLine(line) {
+  const box = document.getElementById("readme-text");
+  if (!box) return;
+  const lines = box.value.split("\n");
+  const start = lines.slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
+  box.focus();
+  box.setSelectionRange(start, start + (lines[line - 1] || "").length);
+  box.scrollTop = Math.max(0, (line - 5) * 19);
+}
+
+function renderReadme(p) {
+  const error = el("div", { class: "error" });
+  const panel = el("div", { class: "panel" }, el("div", { class: "row" }, el("h2", { class: "grow" }, "README.md", p.readme_edited ? el("span", { class: "tag" }, "edited") : null),
+    el("button", { class: "tab" + (readmeMode === "preview" ? " active" : ""), onclick: () => { readmeMode = "preview"; renderProject(current); } }, "Preview"),
+    el("button", { class: "tab" + (readmeMode === "edit" ? " active" : ""), onclick: () => { readmeMode = "edit"; renderProject(current); } }, "Edit")));
+  if (readmeMode === "preview") {
+    panel.append(renderMarkdown(p.readme_text));
+    return panel;
+  }
+  const text = el("textarea", { id: "readme-text", class: "readme", value: p.readme_text, spellcheck: "false" });
+  panel.append(text, el("div", { class: "row spaced" },
+    el("button", { class: "primary", onclick: async () => {
+      try { current = await api(`/api/projects/${p.id}/readme`, { method: "PUT", json: { text: text.value } }); renderProject(current); loadProjects(); }
+      catch (e) { error.textContent = e.message; }
+    } }, "Save and check"),
+    el("button", { onclick: () => { text.value = p.readme_ai; } }, "Undo all my edits"),
+    el("span", { class: "muted" }, "Commands, paths, links and names are checked against the repository when you save.")), error);
+  return panel;
+}
+
+function renderFeatures(p) {
+  const labels = (p.docs && p.docs.labels) || {};
+  const items = (p.docs.features || []).concat(p.docs.prerequisites || []);
+  if (!items.length) return null;
+  return el("div", { class: "panel" }, el("h2", {}, "Where each claim comes from"),
+    el("p", { class: "muted" }, "Every feature and requirement must point to code. Claims that pointed to nothing were left out."),
+    el("ul", { class: "list" }, items.map(item => el("li", {}, item.text,
+      el("div", { class: "chips" }, item.evidence.map(id => el("span", { class: "chip", title: id }, labels[id] || id)))))));
+}
+
+function renderFiles(p) {
+  const box = el("div"), list = el("ul", { class: "list" });
+  const panel = el("div", { class: "panel" }, el("h2", {}, "Files in the export"),
+    el("p", { class: "muted" }, "The API reference is rebuilt from the code on every export. Descriptions marked (AI-written) were written by Claude where the code had no docstring."),
+    list, box);
+  api(`/api/projects/${p.id}/files`).then(({ files }) => {
+    for (const [path, text] of Object.entries(files)) {
+      list.append(el("li", { class: "pick", onclick: (e) => {
+        for (const li of list.children) li.classList.remove("active");
+        e.currentTarget.classList.add("active");
+        box.replaceChildren(el("div", { class: "spaced" }, path.endsWith(".md") ? renderMarkdown(text) : el("pre", {}, el("code", {}, text))));
+      } }, path));
+    }
+  }).catch(e => box.replaceChildren(el("div", { class: "error" }, e.message)));
+  return panel;
+}
+
+function renderBasis(p) {
+  const s = p.stats, c = s.context;
+  const panel = el("div", { class: "panel" }, el("h2", {}, "What the docs are based on"),
+    el("p", {}, `${s.files} files read · ${s.symbols} functions and classes · ${s.routes} HTTP routes · ${s.env} environment variables.`));
+  if (c) panel.append(el("p", { class: "muted" }, `In the prompt: ${c.whole} whole files, ${c.cut} cut, ${c.outline_only} as an outline only (names and signatures), about ${c.estimated_tokens.toLocaleString()} tokens.`));
+  if (s.redaction_count) {
+    panel.append(el("details", {}, el("summary", {}, `${s.redaction_count} likely secret(s) removed before Claude saw the code`),
+      el("ul", {}, s.redactions.map(r => el("li", {}, `${r.path}, line ${r.line}: ${r.kind}`)))));
+  }
+  if (s.skipped.length) {
+    panel.append(el("details", {}, el("summary", {}, `${s.skipped.length} file(s) or folder(s) left out`),
+      el("ul", {}, s.skipped.map(x => el("li", {}, `${x.path}: ${x.reason}`)))));
+  }
+  if (c && c.outline_files.length) panel.append(el("details", {}, el("summary", {}, "Files Claude saw as an outline only"), el("ul", {}, c.outline_files.map(f => el("li", {}, f)))));
+  if (s.parse_notes.length) panel.append(el("details", {}, el("summary", {}, "Files code couldn't parse"), el("ul", {}, s.parse_notes.map(n => el("li", {}, n)))));
+  return panel;
+}
+
+loadSetup().catch(e => { document.getElementById("new-error").textContent = e.message; });
+loadProjects().catch(e => { document.getElementById("new-error").textContent = e.message; });
+</script>
+</body>
+</html>

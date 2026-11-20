@@ -1,0 +1,16 @@
+services:
+  docs-generator:
+    build: .
+    ports:
+      # Local only. The MVP has no login, so never expose it to a network. See SECURITY.md.
+      - "127.0.0.1:8000:8000"
+    env_file: .env
+    environment:
+      # The path inside the container (the volume below), whatever .env says.
+      DOCS_DB_PATH: /app/state/docs.db
+    volumes:
+      - docs-data:/app/state
+    restart: unless-stopped
+
+volumes:
+  docs-data:
