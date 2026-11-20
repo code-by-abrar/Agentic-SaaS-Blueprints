@@ -76,7 +76,7 @@ sequenceDiagram
     API-->>U: 202, then poll GET /api/meetings/{id}
     alt audio
         API->>STT: transcribe (voice activity detection)
-        STT-->>API: segments S1..Sn; audio deleted
+        STT-->>API: segments S1..Sn, audio deleted
     else transcript file
         API->>API: parse .vtt / .srt / .txt into segments
     end

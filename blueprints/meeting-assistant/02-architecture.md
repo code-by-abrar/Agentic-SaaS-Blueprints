@@ -95,12 +95,12 @@ sequenceDiagram
     API->>STT: job: transcribe
     STT->>S3: read audio
     STT->>STT: voice activity detection, transcribe, number segments
-    STT->>API: save segments; delete audio
+    STT->>API: save segments, delete audio
     API->>NW: job: write_notes
     NW->>C: transcript (numbered segments) + meeting details, structured output
     C-->>NW: JSON notes (streamed)
     NW->>NW: checks: quotes, owners, due dates -> flags
-    NW->>API: save notes; status = review
+    NW->>API: save notes, status = review
     API-->>U: event: notes ready
     U->>API: accept / edit / reject action items
     U->>API: share minutes
