@@ -1,0 +1,19 @@
+services:
+  voice-receptionist:
+    build: .
+    ports:
+      # Local only. The MVP has no login, so never expose it to a network. See SECURITY.md.
+      # Browsers allow the microphone on http://localhost, but not on a plain-http network address.
+      - "127.0.0.1:8000:8000"
+    env_file: .env
+    environment:
+      # Paths inside the container (the volume below), whatever .env says.
+      RECEPTION_DB_PATH: /app/state/reception.db
+      RECEPTION_UPLOAD_DIR: /app/state/uploads
+      RECEPTION_WHISPER_CACHE_DIR: /app/state/models
+    volumes:
+      - reception-data:/app/state
+    restart: unless-stopped
+
+volumes:
+  reception-data:

@@ -1,0 +1,36 @@
+{
+  "_comment": "A made-up car workshop for the demo. Change this file (or point RECEPTION_BUSINESS_FILE at your own) to answer for another business.",
+  "name": "Raftaar Auto Care",
+  "city": "Lahore",
+  "address": "Plot 14, Service Road (demo address)",
+  "timezone": "Asia/Karachi",
+  "currency": "Rs",
+  "bays": 3,
+  "slot_step_minutes": 30,
+  "min_notice_minutes": 60,
+  "booking_window_days": 14,
+  "hours": {
+    "mon": [["09:00", "19:00"]],
+    "tue": [["09:00", "19:00"]],
+    "wed": [["09:00", "19:00"]],
+    "thu": [["09:00", "19:00"]],
+    "fri": [["09:00", "12:30"], ["14:30", "19:00"]],
+    "sat": [["09:00", "17:00"]],
+    "sun": []
+  },
+  "closed_dates": ["2026-12-25"],
+  "services": [
+    {"id": "oil_change", "name": "Engine oil change", "minutes": 30, "price": 1000, "price_note": "labour only; oil and filter are extra and depend on the car"},
+    {"id": "general_service", "name": "Full general service", "minutes": 120, "price": 6500, "price_note": "labour and a 30-point check; parts are extra"},
+    {"id": "ac_service", "name": "AC check and gas top-up", "minutes": 60, "price": 3500, "price_note": ""},
+    {"id": "brake_service", "name": "Brake inspection and pad fitting", "minutes": 60, "price": 2000, "price_note": "labour only; pads are extra"},
+    {"id": "computer_scan", "name": "Computer scan (engine diagnostics)", "minutes": 30, "price": 1500, "price_note": ""},
+    {"id": "wash", "name": "Wash and vacuum", "minutes": 30, "price": 800, "price_note": ""}
+  ],
+  "policies": [
+    "Payment by cash, card or bank transfer when the car is collected.",
+    "No pick-up and drop service.",
+    "Parts prices depend on the car and brand, so the mechanic quotes them after inspection.",
+    "Customers can wait in the waiting area; it has tea and Wi-Fi."
+  ]
+}

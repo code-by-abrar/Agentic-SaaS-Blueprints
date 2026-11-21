@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Receptionist</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6676; --line: #dde1e8;
+    --accent: #1f6feb; --accent-text: #ffffff; --caller: #e8f0fe; --agent: #f1f3f6;
+    --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1218; --panel: #171b23; --text: #e6e9ef; --muted: #9aa3b2; --line: #2a303b;
+      --accent: #4c8dff; --accent-text: #0b0e13; --caller: #1c2a44; --agent: #1f242e;
+      --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  h1 { font-size: 18px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .tabs button { margin-left: 4px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button[aria-pressed="true"] { border-color: var(--accent); }
+  input, select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #transcript { height: 52vh; min-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+  .bubble { max-width: 85%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bubble.caller { align-self: flex-end; background: var(--caller); }
+  .bubble.agent { align-self: flex-start; background: var(--agent); }
+  .bubble[dir="rtl"] { text-align: right; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  #talk { flex: 1 1 200px; padding: 16px; font-weight: 600; touch-action: none; user-select: none; }
+  #talk.recording { background: var(--bad); border-color: var(--bad); color: #fff; }
+  #textForm { display: flex; gap: 8px; margin-top: 8px; }
+  #textForm input { flex: 1; min-width: 0; }
+  #status { min-height: 1.5em; color: var(--muted); font-size: 13px; }
+  .warning { color: var(--warn); }
+  .error { color: var(--bad); }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .card strong { display: block; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.ok { color: var(--ok); border-color: var(--ok); }
+  .tag.bad { color: var(--bad); border-color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .table-wrap { overflow-x: auto; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="bizName">Voice Receptionist</h1>
+    <div class="muted" id="bizSub">Demo: talk to the workshop's AI receptionist</div>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <button id="tabCall" aria-pressed="true">Call</button>
+    <button id="tabDesk" aria-pressed="false">Front desk</button>
+  </nav>
+</header>
+
+<main>
+  <section id="viewCall" class="grid">
+    <div class="panel">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <div class="row">
+          <label for="lang">Caller language</label>
+          <select id="lang">
+            <option value="en">English / Roman Urdu</option>
+            <option value="ur">اردو (Urdu)</option>
+            <option value="auto">Detect</option>
+          </select>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="voiceOn" checked> Speak replies</label>
+          <button id="startBtn" class="primary">Start call</button>
+          <button id="hangBtn" disabled>Hang up</button>
+        </div>
+      </div>
+      <div id="transcript" aria-live="polite"></div>
+      <div id="status"></div>
+      <div class="row">
+        <button id="talk" disabled>Hold to talk (or hold Space)</button>
+      </div>
+      <form id="textForm">
+        <input id="textInput" placeholder="…or type what the caller says" maxlength="1000" disabled autocomplete="off">
+        <button type="submit" id="sendBtn" disabled>Send</button>
+      </form>
+    </div>
+    <aside>
+      <div class="panel" style="margin-bottom: 16px;">
+        <h2>This call</h2>
+        <div id="callState" class="muted">No call yet.</div>
+      </div>
+      <div class="panel">
+        <h2>Try saying</h2>
+        <ul class="muted" style="margin: 0; padding-left: 18px;">
+          <li>I need an oil change tomorrow morning.</li>
+          <li>Mujhe Saturday ko AC service karwani hai.</li>
+          <li>How much is a full general service?</li>
+          <li>I want to cancel my booking.</li>
+          <li>My car broke down and I'm angry about last week's repair.</li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+
+  <section id="viewDesk" class="hidden">
+    <div class="panel" style="margin-bottom: 16px;">
+      <div class="row" style="justify-content: space-between;">
+        <h2 id="sheetTitle">Bookings</h2>
+        <div class="row">
+          <input type="date" id="sheetDate">
+          <button id="refreshDesk">Refresh</button>
+        </div>
+      </div>
+      <div class="muted" id="sheetInfo"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Service</th><th>Customer</th><th>Car</th><th>Phone</th><th>Code</th><th>Status</th></tr></thead>
+          <tbody id="sheetBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <h2>Recent calls</h2>
+        <div id="callList"></div>
+      </div>
+      <div class="panel">
+        <h2>Callbacks to make</h2>
+        <div id="callbackList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+// Every value from the server or the caller is shown with textContent, never innerHTML.
+const $ = (id) => document.getElementById(id);
+const state = { call: null, recorder: null, chunks: [], busy: false, voices: [] };
+
+function el(tag, attrs = {}, text = "") {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v; else node.setAttribute(k, v);
+  }
+  if (text !== "") node.textContent = text;
+  return node;
+}
+
+function setStatus(text, kind = "") {
+  const s = $("status");
+  s.textContent = text;
+  s.className = kind;
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, options);
+  let body = null;
+  try { body = await response.json(); } catch (_) { /* no JSON body */ }
+  if (!response.ok) {
+    const detail = body && body.detail;
+    throw new Error(typeof detail === "string" ? detail : `Request failed (${response.status})`);
+  }
+  return body;
+}
+
+// ---- speaking ------------------------------------------------------------------
+
+function loadVoices() { state.voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+function speak(text, lang) {
+  if (!$("voiceOn").checked || !window.speechSynthesis) return;
+  const prefix = lang === "ur" ? "ur" : "en";
+  const voice = state.voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+  if (prefix === "ur" && !voice) {
+    setStatus("This browser has no Urdu voice, so the reply is shown on screen only.", "warning");
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = prefix === "ur" ? "ur-PK" : "en-US";
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+function stopSpeaking() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// ---- transcript ------------------------------------------------------------------
+
+function addBubble(who, text, meta = "") {
+  const box = el("div", { class: `bubble ${who}` });
+  const body = el("div", {}, text);
+  if (/[؀-ۿ]/.test(text)) box.setAttribute("dir", "rtl");
+  box.appendChild(body);
+  if (meta) box.appendChild(el("div", { class: "meta" }, meta));
+  $("transcript").appendChild(box);
+  $("transcript").scrollTop = $("transcript").scrollHeight;
+}
+
+function money(usd) { return usd == null ? "cost unknown" : `$${usd.toFixed(4)}`; }
+
+function turnMeta(turn, callUsage) {
+  const parts = [];
+  if (turn.stt_ms != null) parts.push(`speech-to-text ${turn.stt_ms} ms`);
+  if (turn.llm_ms != null) parts.push(`Claude ${(turn.llm_ms / 1000).toFixed(1)} s`);
+  const tools = (turn.tools || []).map((t) => t.ok ? t.name : `${t.name} ✗ ${t.code}`);
+  if (tools.length) parts.push(`tools: ${tools.join(", ")}`);
+  if ((turn.flags || []).length) parts.push(`checks: ${turn.flags.join(", ")}`);
+  if (callUsage) parts.push(`call so far ${money(callUsage.cost_usd)}`);
+  return parts.join(" · ");
+}
+
+function renderCallState(call) {
+  const box = $("callState");
+  box.replaceChildren();
+  if (!call) { box.textContent = "No call yet."; return; }
+  box.appendChild(el("div", { class: "muted" }, `Call ${call.id} · ${call.status}${call.end_reason ? " (" + call.end_reason + ")" : ""}`));
+  if (call.hold) {
+    const c = el("div", { class: "card" });
+    c.appendChild(el("strong", {}, "Slot held (waiting for the caller's yes)"));
+    c.appendChild(el("div", {}, `${call.hold.service}, ${call.hold.day} ${call.hold.start}–${call.hold.end}`));
+    c.appendChild(el("div", { class: "muted" }, `${call.hold.customer_name} · ${call.hold.car} · ${call.hold.phone}`));
+    box.appendChild(c);
+  }
+  for (const b of call.bookings) {
+    const c = el("div", { class: "card" });
+    const tag = el("span", { class: `tag ${b.status === "booked" ? "ok" : "bad"}` }, b.status);
+    const title = el("strong", {}, `Booking ${b.code} `);
+    title.appendChild(tag);
+    c.appendChild(title);
+    c.appendChild(el("div", {}, `${b.service}, ${b.day} ${b.start}–${b.end}`));
+    c.appendChild(el("div", { class: "muted" }, `${b.customer_name} · ${b.car} · ${b.phone}`));
+    box.appendChild(c);
+  }
+  for (const k of call.callbacks) {
+    const c = el("div", { class: "card" });
+    c.appendChild(el("strong", {}, "Callback requested"));
+    c.appendChild(el("div", {}, k.reason));
+    c.appendChild(el("div", { class: "muted" }, `${k.name || "No name"} · ${k.phone}`));
+    box.appendChild(c);
+  }
+}
+
+function setCallControls(active) {
+  $("talk").disabled = !active;
+  $("textInput").disabled = !active;
+  $("sendBtn").disabled = !active;
+  $("hangBtn").disabled = !active;
+  $("startBtn").disabled = active;
+  $("lang").disabled = active;
+}
+
+// ---- call flow -------------------------------------------------------------------
+
+async function startCall() {
+  try {
+    const call = await api("/api/calls", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language: $("lang").value }),
+    });
+    state.call = call;
+    $("transcript").replaceChildren();
+    const hello = call.turns[0];
+    addBubble("agent", hello.reply_text, "greeting (fixed text, no model call)");
+    speak(hello.reply_text, hello.reply_lang);
+    setCallControls(true);
+    renderCallState(call);
+    setStatus("Hold the button (or Space) while you talk, or type below.");
+  } catch (e) { setStatus(e.message, "error"); }
+}
+
+async function sendTurn(form) {
+  if (!state.call || state.busy) return;
+  state.busy = true;
+  setStatus("Thinking…");
+  $("talk").disabled = true;
+  try {
+    const call = await api(`/api/calls/${state.call.id}/turns`, { method: "POST", body: form });
+    state.call = call;
+    const turn = call.last_turn;
+    addBubble("caller", turn.caller_text, turn.source === "voice" ? "heard by speech-to-text" : "typed");
+    addBubble("agent", turn.reply_text, turnMeta(turn, call.usage));
+    speak(turn.reply_text, turn.reply_lang);
+    renderCallState(call);
+    if (call.warning) setStatus(call.warning, "warning");
+    else setStatus(call.status === "active" ? "" : "The receptionist ended the call.");
+    setCallControls(call.status === "active");
+  } catch (e) {
+    setStatus(e.message, "error");
+    if (/ended/.test(e.message)) setCallControls(false);
+  } finally {
+    state.busy = false;
+    if (state.call && state.call.status === "active") $("talk").disabled = false;
+  }
+}
+
+async function hangUp() {
+  if (!state.call) return;
+  stopSpeaking();
+  try {
+    state.call = await api(`/api/calls/${state.call.id}/end`, { method: "POST" });
+    renderCallState(state.call);
+    setStatus("Call ended.");
+  } catch (e) { setStatus(e.message, "error"); }
+  setCallControls(false);
+}
+
+// ---- recording (hold to talk) -----------------------------------------------------
+
+function pickMime() {
+  const options = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+  return options.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+}
+
+async function startRecording() {
+  if (state.recorder || state.busy || $("talk").disabled) return;
+  stopSpeaking();  // the caller talks over the receptionist: stop the voice
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = pickMime();
+    const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    state.chunks = [];
+    recorder.ondataavailable = (e) => { if (e.data.size) state.chunks.push(e.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const type = recorder.mimeType || mime || "audio/webm";
+      const blob = new Blob(state.chunks, { type });
+      state.recorder = null;
+      $("talk").classList.remove("recording");
+      if (blob.size < 2000) { setStatus("That was too short. Hold the button while you talk."); return; }
+      const form = new FormData();
+      form.append("audio", blob, type.includes("mp4") ? "clip.mp4" : "clip.webm");
+      sendTurn(form);
+    };
+    recorder.start();
+    state.recorder = recorder;
+    $("talk").classList.add("recording");
+    setStatus("Listening… release to send.");
+  } catch (e) {
+    setStatus("The microphone isn't available (" + e.message + "). You can type instead.", "error");
+  }
+}
+
+function stopRecording() { if (state.recorder && state.recorder.state === "recording") state.recorder.stop(); }
+
+$("talk").addEventListener("pointerdown", (e) => { e.preventDefault(); startRecording(); });
+$("talk").addEventListener("pointerup", stopRecording);
+$("talk").addEventListener("pointerleave", stopRecording);
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !e.repeat && document.activeElement !== $("textInput")) { e.preventDefault(); startRecording(); }
+});
+document.addEventListener("keyup", (e) => { if (e.code === "Space") stopRecording(); });
+
+$("textForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = $("textInput").value.trim();
+  if (!text) return;
+  $("textInput").value = "";
+  const form = new FormData();
+  form.append("text", text);
+  sendTurn(form);
+});
+$("startBtn").addEventListener("click", startCall);
+$("hangBtn").addEventListener("click", hangUp);
+
+// ---- front desk --------------------------------------------------------------------
+
+async function loadDesk() {
+  try {
+    const sheet = await api(`/api/bookings?day=${encodeURIComponent($("sheetDate").value)}`);
+    $("sheetTitle").textContent = `Bookings for ${sheet.day}`;
+    $("sheetInfo").textContent = sheet.open.length ? `Open ${sheet.open.join(", ")} · ${sheet.bays} bays` : "Closed";
+    const body = $("sheetBody");
+    body.replaceChildren();
+    if (!sheet.bookings.length) {
+      const tr = el("tr");
+      tr.appendChild(el("td", { colspan: "7", class: "muted" }, "No bookings."));
+      body.appendChild(tr);
+    }
+    for (const b of sheet.bookings) {
+      const tr = el("tr");
+      for (const v of [`${b.start}–${b.end}`, b.service, b.customer_name, b.car, b.phone, b.code]) tr.appendChild(el("td", {}, v));
+      const td = el("td");
+      td.appendChild(el("span", { class: `tag ${b.status === "booked" ? "ok" : "bad"}` }, b.status));
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+
+    const { calls } = await api("/api/calls");
+    const list = $("callList");
+    list.replaceChildren();
+    if (!calls.length) list.appendChild(el("div", { class: "muted" }, "No calls yet."));
+    for (const c of calls) {
+      const card = el("div", { class: "card" });
+      const when = new Date(c.started_at).toLocaleString();
+      card.appendChild(el("strong", {}, `${when} · ${c.turns} turns`));
+      card.appendChild(el("div", { class: "muted" },
+        `${c.status}${c.end_reason ? " (" + c.end_reason + ")" : ""} · ${c.bookings} booking(s) · ${c.callbacks} callback(s) · ${money(c.usage.cost_usd ?? 0)}`));
+      const show = el("button", {}, "Transcript");
+      show.addEventListener("click", () => showTranscript(c.id, card, show));
+      card.appendChild(show);
+      list.appendChild(card);
+    }
+
+    const { callbacks } = await api("/api/callbacks?status=open");
+    const cb = $("callbackList");
+    cb.replaceChildren();
+    if (!callbacks.length) cb.appendChild(el("div", { class: "muted" }, "Nothing to call back."));
+    for (const k of callbacks) {
+      const card = el("div", { class: "card" });
+      card.appendChild(el("strong", {}, `${k.name || "No name"} · ${k.phone}`));
+      card.appendChild(el("div", {}, k.reason));
+      const done = el("button", {}, "Mark done");
+      done.addEventListener("click", async () => {
+        try { await api(`/api/callbacks/${k.id}/done`, { method: "POST" }); loadDesk(); }
+        catch (e) { alert(e.message); }
+      });
+      card.appendChild(done);
+      cb.appendChild(card);
+    }
+  } catch (e) { $("sheetInfo").textContent = e.message; }
+}
+
+async function showTranscript(id, card, button) {
+  button.disabled = true;
+  try {
+    const call = await api(`/api/calls/${id}`);
+    const box = el("div", { style: "margin-top: 8px;" });
+    for (const t of call.turns) {
+      if (t.caller_text) box.appendChild(el("div", {}, `Caller: ${t.caller_text}`));
+      box.appendChild(el("div", { class: "muted" }, `Receptionist: ${t.reply_text}`));
+    }
+    card.appendChild(box);
+  } catch (e) { alert(e.message); button.disabled = false; }
+}
+
+function showView(which) {
+  const desk = which === "desk";
+  $("viewCall").classList.toggle("hidden", desk);
+  $("viewDesk").classList.toggle("hidden", !desk);
+  $("tabCall").setAttribute("aria-pressed", String(!desk));
+  $("tabDesk").setAttribute("aria-pressed", String(desk));
+  if (desk) loadDesk();
+}
+$("tabCall").addEventListener("click", () => showView("call"));
+$("tabDesk").addEventListener("click", () => showView("desk"));
+$("refreshDesk").addEventListener("click", loadDesk);
+$("sheetDate").addEventListener("change", loadDesk);
+
+(async function init() {
+  try {
+    const biz = await api("/api/business");
+    $("bizName").textContent = biz.name;
+    $("bizSub").textContent = `${biz.city} · AI receptionist demo · ${biz.services.length} services, ${biz.bays} bays`;
+    $("sheetDate").value = biz.today;
+    document.title = `${biz.name} · Voice Receptionist`;
+  } catch (e) { setStatus(e.message, "error"); }
+})();
+</script>
+</body>
+</html>
