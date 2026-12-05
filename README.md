@@ -3,7 +3,7 @@
 Complete, production-minded blueprints for building agentic AI SaaS products: architecture, agents, database, APIs, deployment, costs, risks, and a **runnable MVP** for each.
 
 > [!WARNING]
-> **Not production-ready.** Everything here is for learning and prototyping. The MVPs have no login, no rate limiting and use local storage, and AI output can be wrong. Keep a human in the loop for anything involving money, health, legal matters or personal data. Read the [Disclaimer](DISCLAIMER.md) and [Security Policy](SECURITY.md) before you build anything real.
+> **Not production-ready.** Everything here is for learning and prototyping. The MVPs have no login, no rate limiting and use local storage, and AI output can be wrong. Much of this repository was written with AI help (Claude) and has not been independently audited, so verify code, costs and facts yourself before you rely on them. Keep a human in the loop for anything involving money, health, legal matters or personal data. Read the [Disclaimer](DISCLAIMER.md) and [Security Policy](SECURITY.md) before you build anything real.
 
 ---
 

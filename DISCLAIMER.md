@@ -8,6 +8,12 @@ The blueprints and MVPs in this repository are **educational material**. They sh
 
 Each MVP deliberately leaves out things a real product needs, for example: user login and roles, rate limiting, multi-tenant isolation, encrypted secrets management, backups, monitoring, and a security review. The blueprint documents describe these parts; the MVP code does not implement them.
 
+## Written with AI help
+
+Much of this repository (documents, code, tests and sample data) was written with the help of an AI coding assistant (Claude) and checked by automated tests. It has not been independently audited. The MVPs pass offline tests that use a fake model; not every MVP has been run end to end against the live API or built with Docker in every environment.
+
+Before you rely on any part of it, read it and verify it yourself: the code, the security advice, the cost figures and any facts about laws, prices, APIs or products. Treat it as a starting point, not as reviewed expert work.
+
 ## No warranty
 
 Everything here is provided **"as is", without warranty of any kind**, as stated in the [LICENSE](LICENSE). You use it at your own risk. The authors and contributors are not liable for any loss or damage that comes from using it.
