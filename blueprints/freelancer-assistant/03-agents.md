@@ -136,7 +136,7 @@ Why it is written this way:
 | Evidence as IDs, not free text | Code can check an ID; it can't check "she has done similar work" |
 | Honest about gaps | A proposal that names the missing skill and a plan reads as more credible than one that hides it, and it is true |
 | No price in the text | Platforms take the bid in a separate field; a price in the text can contradict it |
-| Explanation language separate from proposal language | The freelancer may prefer Roman Urdu; the client reads English |
+| Explanation language separate from proposal language | The freelancer may prefer their own language (for example Urdu); the client reads English |
 
 ## The checks
 
@@ -258,7 +258,7 @@ The draft goes through the same `check_proposal()` rules (without required phras
 | Text | Language | Why |
 |---|---|---|
 | Proposal and follow-ups | The language of the job post | The client reads them |
-| Fit summary | The profile's `explain_language`: English, Roman Urdu or Urdu | The freelancer reads it, often fastest in Roman Urdu |
+| Fit summary | The profile's `explain_language`: English by default, or another supported language such as Urdu | The freelancer reads it, often fastest in their own language |
 | Quotes | Copied from the post | They must match the post for the checks |
 
 ## Security against prompt injection

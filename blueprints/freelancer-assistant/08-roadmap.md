@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 0. MVP (in `mvp/`) | Prove that analyses are honest and useful | Profile with IDs, one structured call, every check, the score, proposal edits with re-checks, mark sent, reminders, follow-up drafts | 1–2 weeks |
 | 1. Private beta | Daily use by 20–50 freelancers | Accounts, PostgreSQL, a profile form, triage on Haiku 5.5 with the full analysis on request, the browser extension, email reminders, plan limits, eval set v1 | 4–6 weeks |
-| 2. Launch | Paid plans | Local payments, outcome stats, retention job, proposal library, calendar feed, Urdu interface text | 3–4 weeks |
+| 2. Launch | Paid plans | Local payments, outcome stats, retention job, proposal library, calendar feed, translated interface text | 3–4 weeks |
 | 3. Agencies | Small teams | Team workspaces, shared leads and assignment, team stats | 3–4 weeks |
 | 4. Less typing | Posts and profiles come in by themselves | A nightly digest of saved posts (Message Batches API), forwarded job alert emails, profile import from a CV, currency conversion, per-platform rules | 4–6 weeks |
 

@@ -1,6 +1,6 @@
 Lahore restaurant needs an online ordering website
 
-Assalam o Alaikum. We are a family restaurant in Gulberg, Lahore. We want customers to order from our website and pay by card, mobile wallet or cash on delivery. The menu changes every week, so the admin panel must be easy for our manager to use.
+Hello. We are a family restaurant in Gulberg, Lahore. We want customers to order from our website and pay by card, mobile wallet or cash on delivery. The menu changes every week, so the admin panel must be easy for our manager to use.
 
 Skills: React or Next.js, Django or Node.js, and local payment gateway integration.
 

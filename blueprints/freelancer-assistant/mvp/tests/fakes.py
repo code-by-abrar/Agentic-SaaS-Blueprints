@@ -75,7 +75,7 @@ def good_analysis(**overrides: Any) -> dict[str, Any]:
              "quote": "how you would handle clinics in different time zones later"},
         ],
         "required_phrases": [{"phrase": "Physio", "quote": 'Start your proposal with the word "Physio"'}],
-        "fit_summary": "Yeh job aap ke clinic booking project se bohat milti hai. Sirf Twilio naya hai.",
+        "fit_summary": "This job closely matches your clinic booking project. Only Twilio is new to you.",
         "proposal": {"text": GOOD_PROPOSAL, "portfolio_used": ["P1", "P2"]},
         "questions_for_client": ["Should patients book online, or only reception?"],
     }
@@ -97,7 +97,7 @@ def scam_analysis(**overrides: Any) -> dict[str, Any]:
         ],
         client_questions=[],
         required_phrases=[],
-        fit_summary="Yeh scam lagta hai.",
+        fit_summary="This looks like a scam.",
         proposal={"text": "I can start data entry today.", "portfolio_used": []},
         questions_for_client=[],
     )

@@ -26,7 +26,7 @@ Content-Type: application/json
     {"title": "Clinic booking dashboard", "summary": "React and Django app for a 3-doctor clinic...",
      "skills": ["React", "Django"], "link": "https://portfolio.example.com/hina/clinic-booking"}
   ],
-  "explain_language": "roman-ur"
+  "explain_language": "en"
 }
 ```
 
@@ -93,7 +93,7 @@ Poll `GET /v1/jobs/{id}` every 2 seconds, or open `GET /v1/jobs/{id}/events` (se
   "fit_score": 95,
   "fit_label": "strong",
   "analysis": {
-    "fit_summary": "Yeh job aap ke clinic booking project se bohat milti hai. Sirf Twilio naya hai.",
+    "fit_summary": "This job closely matches your clinic booking project. Only Twilio is new to you.",
     "breakdown": [
       {"part": "Skills", "points": 45.0, "max": 50, "reason": "5 of 6 requirements are a strong match."},
       {"part": "Budget", "points": 25, "max": 25, "reason": "The client's budget (up to $40/hr) reaches your floor of $20/hr."},

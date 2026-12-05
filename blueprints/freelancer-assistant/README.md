@@ -7,7 +7,7 @@
 
 | Quick Facts | |
 |---|---|
-| Category | Local / Unique |
+| Category | Emerging markets |
 | Difficulty | ⭐⭐ Beginner–Intermediate |
 | Solo build time | MVP: 1–2 weeks · Full product: 2–3 months |
 | Core stack | FastAPI · PostgreSQL · job queue and scheduler · Claude API · browser extension · Next.js |

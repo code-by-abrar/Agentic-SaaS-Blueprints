@@ -29,7 +29,7 @@ The product works for one side only: **the freelancer**. It answers "is this job
 | Bid guidance | When the client's budget reaches your floor: a range from your floor (or their minimum) to their maximum. You type the bid into the platform yourself |
 | Pipeline | New → sent → replied → won or lost, or skipped. Every job keeps its post, analysis and the proposal you sent |
 | Follow-up reminders | When you mark a proposal sent: reminders after 3 and 7 days by default, moved off weekends. Claude drafts each one; you edit, send and tick it off. A reply cancels the rest |
-| Explanations in your language | The "why this score" text in English, Roman Urdu or Urdu. The proposal always follows the language of the post, because the client reads it |
+| Explanations in your language | The "why this score" text in English by default, or in another language such as Urdu. The proposal always follows the language of the post, because the client reads it |
 
 ### For agencies and power users (full product)
 
@@ -89,7 +89,7 @@ The product works for one side only: **the freelancer**. It answers "is this job
 | Spreadsheets and phone reminders | Full control | Manual, easy to forget, no help with reading posts |
 | Freelancer communities and mentors | Real experience | Not available for every post at 1am |
 
-Positioning: **"An honest second opinion on every job post, and a first draft you'd actually send."** The differences that matter are the profile-grounded claims, the scam warnings, the time zone check and the explanations in Roman Urdu or Urdu, which matter for the large freelancer community in Pakistan.
+Positioning: **"An honest second opinion on every job post, and a first draft you'd actually send."** The differences that matter are the profile-grounded claims, the scam warnings, and the time zone check for night-shift work, which matter for the large freelancer community in Pakistan.
 
 ## Monetization
 

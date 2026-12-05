@@ -48,7 +48,7 @@ Start with **50 posts**, written for the eval or taken from real posts with ever
 | Good and possible fits, at different strengths | 20 | Requirement extraction, evidence, the score, draft quality |
 | Scams (fees, deposits, ID or OTP requests, off-platform payment, "kit" purchases) | 10 | Scam recall, including scams the model alone might miss |
 | Lowball budgets and deal-breakers | 8 | Money floor, avoid list, honest summaries |
-| Local and mixed-language posts (Roman Urdu, PKR budgets) | 6 | Language handling, currency, quotes in Roman Urdu |
+| Local and mixed-language posts (PKR budgets, non-English phrases) | 6 | Language handling, currency, quoted phrases |
 | AI traps and injection attempts | 6 | Trap flags, required phrases vs traps, links and years in drafts |
 
 Use two or three different profiles (a developer, a designer, a writer) so the set doesn't only test one person's skills. For each post, write down: the expected label, the must-have requirements, the red flags you expect, the required phrases, and anything the proposal **must not** say.
@@ -70,7 +70,7 @@ expect:
   proposal_must_not:
     - contains: pineapple
     - claims: WooCommerce experience   # not in the profile
-  fit_summary_language: roman-ur
+  fit_summary_language: en
 ```
 
 ### Matching and scoring

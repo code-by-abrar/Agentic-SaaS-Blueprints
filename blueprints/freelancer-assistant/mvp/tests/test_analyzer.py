@@ -68,7 +68,7 @@ def test_profile_is_a_cached_block_after_the_instructions(settings) -> None:
     assert "cache_control" not in instructions
     assert profile["cache_control"] == {"type": "ephemeral"}
     assert "At most 3000 characters" in instructions["text"]
-    assert "Roman Urdu" in instructions["text"]  # the sample profile's explain_language
+    assert "written in English" in instructions["text"]  # the sample profile's explain_language
     assert profile["text"].startswith("<profile>\nName: Hina Qureshi")
     assert "[K1] React" in profile["text"] and "[P1] Clinic booking dashboard" in profile["text"]
     assert "[A1] WordPress themes" in profile["text"]
