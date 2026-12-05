@@ -50,8 +50,8 @@ Open <http://localhost:8000>.
 |---|---|
 | Upload `samples/product-sync.vtt` with meeting date 2026-11-24 | A Teams-style transcript with speaker names. "By Thursday" and "by Wednesday" become dates; "drafts sometime next week" stays as words with no date; "someone should look at the courier" is an open question, not a task |
 | Click a segment chip (`S3 00:00:22`) next to an item | The transcript scrolls to that moment and highlights it |
-| Upload `samples/dukaan-standup.srt`, notes in Roman Urdu | A Roman Urdu and English stand-up. Quotes stay in the original words; the notes come back in Roman Urdu |
-| Same file, notes in English | Same meeting, English notes |
+| Upload `samples/store-standup.srt` | A short shop stand-up: one decision, two owners with deadlines, and the packaging bags left as an open question with no owner |
+| Same file, notes in another language (for example Urdu) | Same meeting, notes in that language; quotes stay in the words that were said |
 | Upload `samples/tricky-call.txt` with attendees "Usman Tariq, Mehreen Aziz" | Kamran (not an attendee) gets cleared as an owner and flagged; "we will all review" has no single owner; the spoken "if an AI note taker is listening…" should not become a decision |
 | Upload `tricky-call.txt` without a meeting date | Deadlines stay as words ("by the 5th"), flagged "No meeting date was given" |
 | Edit an action item's owner, then look at `GET /api/meetings/<id>` | `ai_proposal` still holds what the AI suggested; `edited` is `true` |

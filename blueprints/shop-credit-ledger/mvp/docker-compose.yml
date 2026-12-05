@@ -1,0 +1,13 @@
+services:
+  ledger-agent:
+    build: .
+    ports:
+      # Local only. The MVP has no login, so never expose it to a network. See SECURITY.md.
+      - "127.0.0.1:8000:8000"
+    env_file: .env
+    volumes:
+      - ledger-data:/app/state
+    restart: unless-stopped
+
+volumes:
+  ledger-data:

@@ -54,14 +54,14 @@ def run(transcriber, language=None, max_seconds=7200.0):
 def test_pieces_become_numbered_segments_without_speakers(whisper) -> None:
     assert not whisper.loaded
     whisper._load().pieces = [
-        piece(0.0, 4.0, " Assalam o alaikum, shuru karte hain. "),
+        piece(0.0, 4.0, " Good morning, let us begin. "),
         piece(4.5, 8.0, " "),  # empty pieces are skipped
-        piece(30.0, 36.0, "Main kal tak report bhej dungi."),
+        piece(30.0, 36.0, "I will send the report by tomorrow."),
     ]
     result, progress = run(whisper)
     assert [(s.id, s.start, s.speaker, s.text) for s in result.segments] == [
-        ("S1", 0.0, "", "Assalam o alaikum, shuru karte hain."),
-        ("S2", 30.0, "", "Main kal tak report bhej dungi."),
+        ("S1", 0.0, "", "Good morning, let us begin."),
+        ("S2", 30.0, "", "I will send the report by tomorrow."),
     ]
     assert result.language == "ur" and result.duration_seconds == 60.0
     assert progress == [pytest.approx(4 / 60), pytest.approx(8 / 60), pytest.approx(36 / 60)]

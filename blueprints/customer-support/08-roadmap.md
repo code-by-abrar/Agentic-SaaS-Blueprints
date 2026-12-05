@@ -65,7 +65,7 @@ A 4-week plan for one person, for example as a final year project or a portfolio
 
 ### Extensions (to make it a strong final year project)
 1. **WhatsApp channel** through a WhatsApp Business API provider (sandbox first)
-2. **Urdu / Roman Urdu support** measured with its own eval set, including spelling variations ("nahi / nai / nhi")
+2. **Urdu / Roman Urdu support** measured with its own eval set, including informal spelling variations
 3. **Gaps report:** cluster unanswered questions and suggest new help articles
 4. **Agent-assist mode:** drafts for human agents, with a metric for "sent without edits"
 5. **Multi-tenant** with row-level security and a test that proves isolation

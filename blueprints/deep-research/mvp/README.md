@@ -51,7 +51,7 @@ A report usually takes a few minutes and, with the default settings, costs rough
 | "How much has rooftop solar grown in Pakistan since 2022, and why?" | The plan states its assumptions; edit a sub-question, then start. Watch each researcher's searches and page reads in the log |
 | Remove all but one sub-question before starting | A quick, cheap run with one researcher |
 | "What does current research say about screen time and children's sleep?" | Health topic: the writer is told to end with a "not professional advice" line and to say where studies disagree |
-| "Pakistan mein freelancers ke liye payment receive karne ke kaun se tareeqay hain aur un ki fees kya hai?" | Sub-questions are in English (better search results); the report comes back in Roman Urdu |
+| "What are the ways for freelancers in Pakistan to receive payments, and what are the fees?" | Sub-questions are in English (better search results); the report comes back in the language you asked in, so ask in another language (for example Urdu) to get the report in it |
 | Hover a citation number in a report | Shows the exact quote; click it to open the page |
 | Scroll to **Sources and the quotes taken from them** | Every quote, the claim it supports, and whether it was found on the page (PDFs are marked "not checked") |
 | Look at a researcher's line under **Research** | "4 checked findings · 1 dropped" means the evidence check threw one finding away |

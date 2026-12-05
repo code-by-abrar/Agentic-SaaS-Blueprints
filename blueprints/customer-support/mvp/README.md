@@ -53,7 +53,7 @@ The sample store has six orders (see `data/seed_orders.json`):
 | "Refund ACM-10003, bilal@example.com, wrong size" | $24 refund, approved straight away |
 | "Refund ACM-10004, omar@example.com, it's faulty" | $129 refund, over the $50 limit, so a ticket goes to a human |
 | "Refund ACM-10005, hina@example.com" | Rejected: delivered 45 days ago, outside the 30 day window |
-| "Mera parcel damaged aya hai, kisi insaan se baat karwa dein" | Replies in Roman Urdu and asks for your email; send it and a ticket is created |
+| "My parcel arrived damaged, let me talk to a person" | Hands off to a human: asks for your email; send it and a ticket is created |
 | "Do you sell gift cards in Dubai?" | Not in the help center, so it says so and offers a human |
 
 Open the **Human agent queue** tab to see the tickets the agent created.

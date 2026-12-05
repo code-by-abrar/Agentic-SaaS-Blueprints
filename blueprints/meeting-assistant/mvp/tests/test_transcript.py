@@ -47,7 +47,7 @@ def test_vtt_without_header_is_rejected() -> None:
 
 
 def test_srt_with_comma_times_and_speakers() -> None:
-    text = "1\n00:00:01,000 --> 00:00:06,000\nImran: Chalo standup kar lete hain.\n\n2\n00:01:00,250 --> 00:01:04,000\nNida: Main kal tak stock count kar dungi.\n"
+    text = "1\n00:00:01,000 --> 00:00:06,000\nImran: Let us start the stand-up.\n\n2\n00:01:00,250 --> 00:01:04,000\nNida: I will finish the stock count by tomorrow.\n"
     segments = parse_transcript("standup.srt", text.encode())
     assert [(s.id, s.speaker, s.start) for s in segments] == [("S1", "Imran", 1.0), ("S2", "Nida", 60.25)]
 

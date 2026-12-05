@@ -40,7 +40,7 @@ If you build a real product from a blueprint, you are responsible for complying 
 
 Companies, people, orders and emails in sample data (such as "Acme Store" and `@example.com` addresses) are made up. Any resemblance to real ones is a coincidence.
 
-The Kisan Advisor's crop guide (`blueprints/kisan-advisor/mvp/data/crop_guide.json`) is sample text written for the demo. No agronomist has reviewed it, and it is not complete. Don't use it to decide how to treat a real crop.
+The Farmer Crop Advisor's crop guide (`blueprints/farmer-crop-advisor/mvp/data/crop_guide.json`) is sample text written for the demo. No agronomist has reviewed it, and it is not complete. Don't use it to decide how to treat a real crop.
 
 ## Trademarks
 

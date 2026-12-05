@@ -20,8 +20,8 @@ Complete, production-minded blueprints for building agentic AI SaaS products: ar
 | [**Customer Support Agent**](blueprints/customer-support/) | Popular | ⭐⭐ | Answers from your help center with sources, checks orders, applies refund policy, hands off to humans | ✅ |
 | [**Deep Research Agent**](blueprints/deep-research/) | Popular | ⭐⭐⭐ | Plans the research with you, sends parallel researchers to search and read the web, checks every quote against its page in code, writes a cited report | ✅ |
 | [**Code Review Bot**](blueprints/code-review-bot/) | Developer tools | ⭐⭐ | Reviews pull request diffs, comments on the exact lines with real problems, redacts secrets, never approves | ✅ |
-| [**Khata / Udhaar Manager**](blueprints/khata-manager/) | Emerging markets | ⭐⭐ | Keeps a shop's credit ledger from Roman Urdu messages, asks when a name is ambiguous, confirms big amounts, drafts WhatsApp reminders | ✅ |
-| [**Kisan Advisor**](blueprints/kisan-advisor/) | Emerging markets | ⭐⭐ | Reads a crop photo, matches it to an expert-written guide, advises in Roman Urdu, holds back spray advice when unsure and sends those cases to a human expert | ✅ |
+| [**Shop Credit Ledger**](blueprints/shop-credit-ledger/) | Emerging markets | ⭐⭐ | Keeps a shop's credit ledger from the shopkeeper's chat messages, asks when a name is ambiguous, confirms big amounts, drafts WhatsApp reminders | ✅ |
+| [**Farmer Crop Advisor**](blueprints/farmer-crop-advisor/) | Emerging markets | ⭐⭐ | Reads a crop photo, matches it to an expert-written guide, gives safe first steps in the farmer's language, holds back spray advice when unsure and sends those cases to a human expert | ✅ |
 | [**Meeting Assistant**](blueprints/meeting-assistant/) | Popular | ⭐⭐ | Turns a recording or transcript into a summary, decisions and action items, each quoting the transcript and checked by code, for a person to approve | ✅ |
 
 A new blueprint is planned every week after launch. Want one? [Request a blueprint](../../issues/new?template=blueprint-request.yml).

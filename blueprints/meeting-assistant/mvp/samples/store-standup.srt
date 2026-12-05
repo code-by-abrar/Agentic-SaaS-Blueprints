@@ -1,0 +1,47 @@
+1
+00:00:01,000 --> 00:00:06,000
+Imran: Good morning, everyone. Let's do a quick stand-up, we have a lot of orders today.
+
+2
+00:00:06,500 --> 00:00:14,000
+Nida: We delivered 140 orders yesterday. But the stock count still isn't updated, so some items show as available on the website even though they're sold out.
+
+3
+00:00:14,500 --> 00:00:19,000
+Imran: We have to fix that. Nida, when will the stock count be done?
+
+4
+00:00:19,500 --> 00:00:24,000
+Nida: I'll finish the full stock count and update the website by tomorrow evening.
+
+5
+00:00:24,500 --> 00:00:33,000
+Faisal: The problem from the riders' side is that deliveries start at 10 in the morning, but customers start calling at 9.
+
+6
+00:00:33,500 --> 00:00:40,000
+Imran: Then the decision is that from this week, deliveries start at 9. Everyone agree?
+
+7
+00:00:40,500 --> 00:00:42,000
+Faisal: Yes, fine.
+
+8
+00:00:42,500 --> 00:00:44,000
+Nida: Yes, agreed.
+
+9
+00:00:44,500 --> 00:00:50,000
+Faisal: I'll make the new rider schedule and share it in the group by Saturday.
+
+10
+00:00:50,500 --> 00:00:57,000
+Imran: Also, we're running out of packaging bags. Someone should talk to the supplier.
+
+11
+00:00:57,500 --> 00:01:02,000
+Nida: Not sure who will, everyone is busy. Let's look at it in the next stand-up.
+
+12
+00:01:02,500 --> 00:01:05,000
+Imran: Okay. Thanks, everyone.

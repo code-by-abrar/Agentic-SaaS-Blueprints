@@ -1,1 +1,0 @@
-"""Khata / Udhaar Manager MVP."""

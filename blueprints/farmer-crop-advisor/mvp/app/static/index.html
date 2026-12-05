@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farmer Crop Advisor Demo</title>
+<style>
+  :root {
+    --bg: #f6f7f4; --panel: #ffffff; --text: #1d2a1f; --muted: #66705f; --border: #e2e6dc;
+    --accent: #2f7d32; --accent-text: #ffffff; --bot: #eef3ea; --warn-bg: #fff6e5; --warn-text: #7a4b00;
+    --danger: #b42318; --info-bg: #eaf2fb; --info-text: #174a7c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10140f; --panel: #181e17; --text: #e5ebe1; --muted: #9aa691; --border: #2b3328;
+      --accent: #6cc070; --accent-text: #0c1a0d; --bot: #1f281d; --warn-bg: #3a2c10; --warn-text: #ffd58a;
+      --danger: #ff8a80; --info-bg: #13283d; --info-text: #a8d0f5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 8px; }
+  .disclaimer { font-size: 13px; background: var(--warn-bg); color: var(--warn-text); padding: 8px 12px; border-radius: 10px; margin: 0 0 12px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 6px 14px; border-radius: 999px; cursor: pointer; font: inherit; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
+  #log { height: 56vh; min-height: 320px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .user { align-self: flex-end; background: var(--accent); color: var(--accent-text); border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+  .thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+  .card { margin-top: 10px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; white-space: normal; }
+  .card h3 { font-size: 15px; margin: 0 0 4px; }
+  .card h4 { font-size: 13px; margin: 8px 0 2px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; margin-right: 6px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.urgent { border-color: var(--danger); color: var(--danger); }
+  .badge.expert { border-color: var(--info-text); color: var(--info-text); }
+  .note { margin-top: 8px; font-size: 13px; background: var(--info-bg); color: var(--info-text); padding: 6px 10px; border-radius: 8px; }
+  .safety { margin-top: 8px; font-size: 13px; background: var(--warn-bg); color: var(--warn-text); padding: 6px 10px; border-radius: 8px; }
+  .expert-reply { margin-top: 8px; border-left: 3px solid var(--accent); padding: 4px 10px; }
+  .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); align-items: center; }
+  input[type=text] { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+  .btn { padding: 10px 14px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-text); font: inherit; cursor: pointer; white-space: nowrap; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  #file { display: none; }
+  #preview { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px; }
+  #preview img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
+  .chips button { font-size: 13px; border: 1px dashed var(--border); background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .view { padding: 4px 0; }
+  .case { padding: 12px; border-bottom: 1px solid var(--border); }
+  .case:last-child { border-bottom: 0; }
+  .case textarea { width: 100%; min-height: 70px; margin-top: 8px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+  .empty { padding: 24px; color: var(--muted); }
+  .status { font-size: 12px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Crop Helper · Crop advice</h1>
+  <p class="sub">Demo of the Farmer Crop Advisor blueprint. Send a photo of the sick leaf or plant, and write the crop name if you can.</p>
+  <p class="disclaimer">This is only a demo, not professional agricultural advice. Before any spray, always read the product label and check with your district agriculture extension office.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="chat">Farmer</button>
+    <button role="tab" aria-selected="false" data-tab="expert">Expert queue <span id="queue-count"></span></button>
+    <button role="tab" aria-selected="false" data-tab="guide">Guide</button>
+  </div>
+
+  <section id="chat-view" class="panel">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="examples">
+      <button type="button">Yellow powder on my wheat leaves</button>
+      <button type="button">The lower leaves of my tomatoes are going bad</button>
+      <button type="button">Which spray should I use, and how much?</button>
+      <button type="button">Talk to an expert</button>
+    </div>
+    <div id="preview"></div>
+    <form id="form">
+      <input id="file" type="file" accept="image/*" multiple>
+      <button type="button" class="btn ghost" id="attach" title="Photo lagayen">📷 Photo</button>
+      <input id="input" type="text" autocomplete="off" placeholder="For example: wheat crop, the leaves turned yellow" maxlength="2000">
+      <button class="btn" id="send">Send</button>
+    </form>
+  </section>
+
+  <section id="expert-view" class="panel view" hidden></section>
+  <section id="guide-view" class="panel view" hidden></section>
+</main>
+
+<script>
+  const MAX_EDGE = 1568, MAX_PHOTOS = 3;
+  const log = document.getElementById("log");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  const fileInput = document.getElementById("file");
+  const preview = document.getElementById("preview");
+  const views = { chat: "chat-view", expert: "expert-view", guide: "guide-view" };
+  let conversationId = null;
+  let photos = [];               // data URLs, already shrunk
+  const shownNotes = new Set();  // case ids whose expert reply is already on screen
+
+  const el = (tag, attrs = {}, ...children) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") node.className = v; else if (k.startsWith("on")) node.addEventListener(k.slice(2), v); else node.setAttribute(k, v);
+    }
+    for (const child of children) node.append(child instanceof Node ? child : document.createTextNode(String(child ?? "")));
+    return node;
+  };
+  const list = (items) => el("ul", {}, ...items.map((t) => el("li", {}, t)));
+
+  async function api(path, options) {
+    const res = await fetch(path, options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${res.status})`);
+    return body;
+  }
+
+  // Shrink photos in the browser: rural mobile data is slow and expensive, and
+  // the server would shrink them anyway. Canvas also turns HEIC (where the browser
+  // can open it) into JPEG and drops EXIF/GPS. The server still checks everything.
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("This photo couldn't be opened. Attach a JPG or PNG photo.")); };
+      img.src = url;
+    });
+  }
+
+  document.getElementById("attach").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    for (const file of [...fileInput.files].slice(0, MAX_PHOTOS - photos.length)) {
+      try { photos.push(await shrink(file)); } catch (err) { alert(err.message); }
+    }
+    fileInput.value = "";
+    preview.replaceChildren(...photos.map((src) => el("img", { src, alt: "Photo" })));
+  });
+
+  function addMessage(role, text, images = []) {
+    const node = el("div", { class: `msg ${role}` });
+    if (images.length) node.append(el("div", { class: "thumbs" }, ...images.map((src) => el("img", { src, alt: "Photo" }))));
+    node.append(el("span", { class: "text" }, text));
+    log.append(node);
+    log.scrollTop = log.scrollHeight;
+    return node;
+  }
+
+  function renderCard(c) {
+    const card = el("div", { class: "card", "data-case": c.case_id });
+    const badges = el("div", {});
+    if (c.urgent) badges.append(el("span", { class: "badge urgent" }, "Act soon"));
+    if (c.status === "expert_review") badges.append(el("span", { class: "badge expert" }, "Expert is reviewing"));
+    if (c.status === "reviewed") badges.append(el("span", { class: "badge expert" }, "Expert answered"));
+    badges.append(el("span", { class: "badge" }, `Confidence: ${c.confidence}`));
+    card.append(el("h3", {}, c.title), badges);
+    if (c.first_steps?.length) card.append(el("h4", {}, "Do this first"), list(c.first_steps));
+    if (c.treatment?.length) card.append(el("h4", {}, "Treatment"), list(c.treatment));
+    if (c.safety?.length) card.append(el("div", { class: "safety" }, el("strong", {}, "Spray safety rules"), list(c.safety)));
+    if (c.note) card.append(el("div", { class: "note" }, c.note));
+    if (c.expert_note) card.append(el("div", { class: "expert-reply" }, el("strong", {}, "Expert's answer: "), c.expert_note));
+    card.append(el("div", { class: "meta" }, `Case ${c.case_id}`));
+    return card;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message && !photos.length) return;
+    const images = photos;
+    addMessage("user", message || "(photo)", images);
+    input.value = ""; photos = []; preview.replaceChildren();
+    send.disabled = true;
+    const pendingNode = addMessage("bot", "Photo dekh raha hoon...");
+    try {
+      const data = await api("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversation_id: conversationId, message, images }),
+      });
+      conversationId = data.conversation_id;
+      pendingNode.querySelector(".text").textContent = data.reply;
+      data.cards.forEach((c) => pendingNode.append(renderCard(c)));
+      const u = data.usage;
+      pendingNode.append(el("div", { class: "meta" }, `tokens: ${u.input_tokens} in (${u.cache_read_input_tokens} cached), ${u.output_tokens} out`));
+      refreshQueueCount();
+    } catch (err) {
+      pendingNode.querySelector(".text").textContent = `Error: ${err.message}`;
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  });
+
+  document.getElementById("examples").addEventListener("click", (event) => {
+    if (event.target.tagName === "BUTTON") { input.value = event.target.textContent; input.focus(); }
+  });
+
+  // Expert answers arrive later: check this conversation's cases every 15 seconds.
+  async function checkExpertReplies() {
+    if (!conversationId) return;
+    const data = await api(`/api/conversations/${encodeURIComponent(conversationId)}/cases`);
+    for (const c of data.cases) {
+      if (c.status === "reviewed" && !shownNotes.has(c.case_id)) {
+        shownNotes.add(c.case_id);
+        addMessage("bot", "The agriculture expert has answered:").append(renderCard(c));
+      }
+    }
+  }
+  setInterval(() => checkExpertReplies().catch(() => {}), 15000);
+
+  async function showQueue() {
+    const view = document.getElementById("expert-view");
+    const data = await api("/api/cases?status=expert_review");
+    refreshQueueCount(data.cases.length);
+    if (!data.cases.length) {
+      view.replaceChildren(el("div", { class: "empty" }, "No cases waiting. Low-confidence diagnoses and expert requests show up here."));
+      return;
+    }
+    view.replaceChildren(...data.cases.map((c) => {
+      const note = el("textarea", { placeholder: "Your answer to the farmer", maxlength: "2000" });
+      const submit = el("button", { class: "btn", type: "button", onclick: async () => {
+        if (!note.value.trim()) return;
+        try { await api(`/api/cases/${encodeURIComponent(c.case_id)}/review`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note: note.value }) }); }
+        catch (err) { alert(err.message); }
+        showQueue();
+      } }, "Send answer");
+      return el("div", { class: "case" },
+        el("div", { class: "thumbs" }, ...c.photo_ids.map((id) => el("a", { href: `/api/photos/${id}`, target: "_blank", rel: "noopener" }, el("img", { src: `/api/photos/${id}`, alt: "Farmer photo" })))),
+        el("strong", {}, `${c.case_id} · ${c.crop} · ${c.card.title}`),
+        el("div", { class: "status" }, `Model: ${c.problem_id}, confidence ${c.confidence}`),
+        c.observed_signs ? el("div", {}, "Model saw: ", c.observed_signs) : "",
+        c.farmer_text ? el("div", {}, "Farmer wrote: ", c.farmer_text) : "",
+        c.card.note ? el("div", { class: "note" }, c.card.note) : "",
+        note, submit);
+    }));
+  }
+
+  async function refreshQueueCount(count) {
+    if (count === undefined) count = (await api("/api/cases?status=expert_review")).cases.length;
+    document.getElementById("queue-count").textContent = count ? `(${count})` : "";
+  }
+
+  async function showGuide() {
+    const view = document.getElementById("guide-view");
+    const data = await api("/api/guide");
+    view.replaceChildren(
+      el("div", { class: "case" }, el("div", { class: "note" }, data.about)),
+      ...data.crops.map((c) => el("div", { class: "case" }, el("strong", {}, `${c.name} (${c.id})`), list(c.problems))),
+      el("div", { class: "case" }, el("strong", {}, "Any crop"), list(data.any_crop)),
+    );
+  }
+
+  document.querySelectorAll(".tabs button").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+    for (const [name, id] of Object.entries(views)) document.getElementById(id).hidden = name !== tab.dataset.tab;
+    if (tab.dataset.tab === "expert") showQueue().catch((e) => alert(e.message));
+    if (tab.dataset.tab === "guide") showGuide().catch((e) => alert(e.message));
+  }));
+
+  addMessage("bot", "Hello! Send a clear photo of the sick leaf or plant, and write the crop name.");
+  refreshQueueCount().catch(() => {});
+</script>
+</body>
+</html>
