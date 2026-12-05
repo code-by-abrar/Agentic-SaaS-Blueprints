@@ -7,7 +7,7 @@ You may share and adapt it for any purpose, including commercially, as long as y
 - Summary: <https://creativecommons.org/licenses/by/4.0/>
 - Full legal text: <https://creativecommons.org/licenses/by/4.0/legalcode>
 
-Suggested attribution: *"Based on Agentic SaaS Blueprints (https://github.com/&lt;your-username&gt;/agentic-saas-blueprints), CC BY 4.0."*
+Suggested attribution: *"Based on Agentic SaaS Blueprints (https://github.com/code-by-abrar/agentic-saas-blueprints), CC BY 4.0."*
 
 Source code (everything in `mvp/` folders and `.github/`) is licensed separately under the [MIT License](LICENSE).
 
