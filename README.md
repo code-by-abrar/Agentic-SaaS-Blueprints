@@ -59,8 +59,8 @@ flowchart LR
 ## Quick start (Customer Support MVP)
 
 ```bash
-git clone https://github.com/code-by-abrar/agentic-saas-blueprints.git
-cd agentic-saas-blueprints/blueprints/customer-support/mvp
+git clone https://github.com/code-by-abrar/Agentic-SaaS-Blueprints.git
+cd Agentic-SaaS-Blueprints/blueprints/customer-support/mvp
 cp .env.example .env            # add your ANTHROPIC_API_KEY
 docker compose up --build       # then open http://localhost:8000
 ```
@@ -70,7 +70,7 @@ Every MVP starts the same way: replace `customer-support` with the blueprint's f
 ## Repository layout
 
 ```
-agentic-saas-blueprints/
+Agentic-SaaS-Blueprints/
 ├── blueprints/<name>/      # one folder per blueprint: docs + mvp/
 ├── templates/              # template for new blueprints
 ├── DISCLAIMER.md
