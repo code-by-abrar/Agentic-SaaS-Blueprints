@@ -38,14 +38,14 @@ The same call as in [03-agents.md](03-agents.md#example-a-booking-in-three-calle
 
 | Request | What happens | Prompt tokens | Cache read | Cache write | Output |
 |---|---|---|---|---|---|
-| 1 | Turn 1, "kal subah oil change" → `find_slots` | 2,720 | 0 | 2,720 | 150 |
+| 1 | Turn 1, "oil change tomorrow morning" → `find_slots` | 2,720 | 0 | 2,720 | 150 |
 | 2 | Slots → reply with three times | 2,970 | 2,720 | 250 | 150 |
 | 3 | Turn 2, name, phone, car → `hold_slot` | 3,140 | 2,970 | 170 | 150 |
 | 4 | Hold → read-back | 3,410 | 3,140 | 270 | 150 |
-| 5 | Turn 3, "haan ji" → `confirm_booking` | 3,580 | 3,410 | 170 | 150 |
+| 5 | Turn 3, "yes, please" → `confirm_booking` | 3,580 | 3,410 | 170 | 150 |
 | 6 | Booking → code, one character at a time | 3,850 | 3,580 | 270 | 150 |
-| 7 | Turn 4, "waiting area hai?" → answer from the facts | 4,020 | 3,850 | 170 | 150 |
-| 8 | Turn 5, "bas, shukriya" → `end_call` | 4,190 | 4,020 | 170 | 150 |
+| 7 | Turn 4, "is there a waiting area?" → answer from the facts | 4,020 | 3,850 | 170 | 150 |
+| 8 | Turn 5, "that's all, thanks" → `end_call` | 4,190 | 4,020 | 170 | 150 |
 | 9 | Call ended → goodbye | 4,350 | 4,190 | 160 | 150 |
 | **Total** | | **32,230** | **27,880** | **4,350** | **1,350** |
 
@@ -137,7 +137,7 @@ Run the scripted call set ([09-risks-evals.md](09-risks-evals.md)) on each candi
 | Model | Watch for |
 |---|---|
 | Opus 5.5 at `low` (default) | Baseline for quality. Too expensive for most small-business plans on a phone line |
-| Sonnet 5.5 at `low` | Half the price of Opus. Check that it resolves "parson", "next Friday" and loose service names ("gaari ki service") as well, and that its Urdu sounds natural |
+| Sonnet 5.5 at `low` | Half the price of Opus. Check that it resolves "the day after tomorrow", "next Friday" and loose service names ("car service") as well, and that its Urdu sounds natural |
 | Haiku 5.5 at `low` | About 36× cheaper than Opus for a call, and faster. Check booking accuracy, refused tool calls per call (each is an extra round trip), Roman Urdu replies, and the price-check flag rate. Haiku 5.5 has no server-side fallback, so a declined request gets the fixed "can't help with that" line |
 
 Choose one model per business (by plan, for example), not per turn: the prompt cache belongs to one model, and Opus 5.5's thinking blocks can't be read by a smaller model, so switching in the middle of a call costs a fresh cache write and loses earlier reasoning.

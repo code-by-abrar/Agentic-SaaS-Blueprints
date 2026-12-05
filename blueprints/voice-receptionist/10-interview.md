@@ -10,7 +10,7 @@ Start with the requirements: answer every call, including outside opening hours;
 
 The design: a voice layer turns the caller's speech into text and the reply into speech. Each caller turn becomes one call to an agent loop: Claude gets the tools, the rules and the business facts (cached), the call's context and the conversation so far, and either replies or calls a tool. The tools (`find_slots`, `hold_slot`, `confirm_booking`, `find_booking`, `cancel_booking`, `request_callback`, `end_call`) are where the rules live: opening hours, breaks, bays, notice time, the booking window, the read-back rule and the phone-number match, all checked in code inside database transactions. Every reply passes checks before it is spoken. The front desk sees the day sheet and the callbacks.
 
-Talk about what the model decides (what to say, which service the caller means, which date "kal" is) versus what code decides (availability, whether a booking may be confirmed, weekday names, which prices may be spoken), and about the latency budget.
+Talk about what the model decides (what to say, which service the caller means, which date "tomorrow" is) versus what code decides (availability, whether a booking may be confirmed, weekday names, which prices may be spoken), and about the latency budget.
 
 ### 2. Most AI features work well as one structured call. Why is this one a tool loop?
 
@@ -28,7 +28,7 @@ The model never decides availability. `find_slots` computes free start times in 
 
 And a daily query that looks for overlaps beyond the bay count, which should always return nothing.
 
-### 4. The caller says, "Haan haan, book kar do, 10 baje, Ali, 0300…" all at once. How do you make sure every booking was agreed to?
+### 4. The caller says, "Yes yes, book it, 10 o'clock, Ali, 0300…" all at once. How do you make sure every booking was agreed to?
 
 Speech-to-text mishears, and a confident caller is exactly when a prompt instruction to "read back first" gets skipped. So the rule is something code can check: every caller turn has a number, a hold records the turn it was made in, and `confirm_booking` refuses unless the hold was made in an earlier turn. In between, the receptionist must have replied (that is when the read-back is spoken) and the caller must have spoken again. If the model tries to confirm in the same turn, it gets `not_read_back_yet` with a message saying what to do instead.
 
@@ -36,7 +36,7 @@ Code doesn't check that the caller literally said yes; the model judges that, in
 
 ### 5. How do you stop it from inventing a price or a discount?
 
-Prices come only from the business file, which is in the cached system prompt. Then every final reply is checked in code before it is spoken: any amount written with a currency word ("Rs 5,000", "3500 rupay", Urdu script and Urdu digits too) that isn't a list price sends the reply back once, with a system note naming the wrong amount. If the second reply fails too, the caller hears a fixed line offering a callback with the exact amount. Speech can't be taken back, and a price said out loud is a promise.
+Prices come only from the business file, which is in the cached system prompt. Then every final reply is checked in code before it is spoken: any amount written with a currency word ("Rs 5,000", "3500 rupees", Urdu script and Urdu digits too) that isn't a list price sends the reply back once, with a system note naming the wrong amount. If the second reply fails too, the caller hears a fixed line offering a callback with the exact amount. Speech can't be taken back, and a price said out loud is a promise.
 
 A detail worth mentioning: an early version also allowed totals of two or three services. With six prices, that made dozens of round numbers legal, and an invented "Rs 5,000 special price" passed because 1,500 + 3,500 = 5,000. A check that allows too much is worse than no check, because people trust it. So only list prices pass, and the prompt asks for each price separately.
 
@@ -64,7 +64,7 @@ Then the business view: a busy workshop with 1,000 calls a month is about $38 in
 
 ### 9. In testing, the receptionist sometimes ends a call without the caller hearing a goodbye. What's going on?
 
-Only the text of the last response in a turn is spoken. If the model writes "Allah Hafiz!" and calls `end_call` in the same response, that text isn't the last response's text. On Opus 5.5 and Sonnet 5.5 it doesn't even come back as text: words written just before a tool call are returned as a progress-update thinking block, empty by default. After the tool result, the model may think it already said goodbye and return nothing.
+Only the text of the last response in a turn is spoken. If the model writes "Goodbye!" and calls `end_call` in the same response, that text isn't the last response's text. On Opus 5.5 and Sonnet 5.5 it doesn't even come back as text: words written just before a tool call are returned as a progress-update thinking block, empty by default. After the tool result, the model may think it already said goodbye and return nothing.
 
 The fix has two parts. The prompt and the tool description say "call `end_call` first, then say goodbye in your reply". And if the reply after `end_call` is still empty, code speaks a fixed goodbye instead of spending another round trip asking for one. The general lesson for voice: decide in code what the caller hears, and don't rely on text the model writes around tool calls.
 

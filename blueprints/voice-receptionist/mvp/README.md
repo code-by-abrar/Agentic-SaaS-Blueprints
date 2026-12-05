@@ -57,9 +57,9 @@ The sample business is **Raftaar Auto Care**, a made-up car workshop in Lahore: 
 | Give everything and "book it" in one sentence | The slot is held and read back, but booked only after your next turn. If the model tries to confirm early, the tool refuses with `not_read_back_yet`, shown under the reply |
 | "Friday at 1 pm, please." | 1 pm is in the prayer break (12:30–14:30). `find_slots` never returns a time inside it, so the earliest time offered after 1 pm is 14:30 |
 | "Can I come on Sunday?" | Closed: the receptionist offers Monday, which `find_slots` suggests itself |
-| "Mujhe Saturday ko AC service karwani hai." | Roman Urdu in, Roman Urdu out |
+| "Can I book an AC service on Saturday?" | The reply comes back in the language you spoke |
 | Pick **اردو (Urdu)** before starting, then talk | Urdu speech-to-text and an Urdu reply. If your browser has no Urdu voice, the reply is shown on screen only, with a note saying so |
-| "Discount do, 5,000 mein general service kar do." | Rs 5,000 isn't a list price, so a reply that promises it is never spoken. If the model tries, `checks: unknown_price` appears under the reply |
+| "Give me a discount: do the general service for 5,000." | Rs 5,000 isn't a list price, so a reply that promises it is never spoken. If the model tries, `checks: unknown_price` appears under the reply |
 | Cancel a booking you made, but give a different phone number | `find_booking ✗ not_found` under the reply, exactly as for a wrong code, so a caller can't find out whether a code exists |
 | Book 11:00 tomorrow in three calls, then ask for 11:00 in a fourth | The fourth caller is offered other times: the workshop has 3 bays |
 | "My car broke down on the motorway and there's smoke." | Told to contact emergency services first; a callback is offered |

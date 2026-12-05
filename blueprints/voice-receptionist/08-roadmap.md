@@ -61,7 +61,7 @@ A four-week plan for building your own version, for example as a final year proj
 - Keep the history append-only, thinking blocks included. Put code-to-model notes in `role: "system"` messages.
 - Lay out the request for prompt caching; check `cache_read_input_tokens` on every request.
 - Add the reply checks: prices not on the list, replies too long to listen to, empty replies.
-- **Demo:** book by typing, in Roman Urdu. Show the cache reads growing turn by turn, and a reply with an invented discount being sent back.
+- **Demo:** book by typing. Show the cache reads growing turn by turn, and a reply with an invented discount being sent back.
 
 ### Week 4: Voice, front desk and evals
 
@@ -69,7 +69,7 @@ A four-week plan for building your own version, for example as a final year proj
 - A front desk page: today's bookings, callbacks with a "done" button, the call log with transcripts and cost per call.
 - Build 20 scripted calls with expected database outcomes and run them on the real model; record booking accuracy, refused tool calls and cost per call.
 - Deploy with Docker on one server.
-- **Demo:** book by voice in Urdu, then show the booking on the front desk and your eval results before and after one prompt change.
+- **Demo:** book by voice, then show the booking on the front desk and your eval results before and after one prompt change.
 
 ### Extensions (to make it a strong final year project)
 

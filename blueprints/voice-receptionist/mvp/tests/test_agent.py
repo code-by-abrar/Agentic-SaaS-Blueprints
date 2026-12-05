@@ -73,12 +73,12 @@ def test_booking_over_three_turns_keeps_history_append_only(make_service, db) ->
         calls(("hold_slot", hold_args("10:00"))),
         reply("Engine oil change on Tuesday 24 November at 10:00, for Ali Raza. Shall I confirm?"),
     )
-    out = service.take_turn(call_id, text="10 baje. Ali Raza, 0300 1234567, Honda City 2019")
+    out = service.take_turn(call_id, text="10 o'clock. Ali Raza, 0300 1234567, Honda City 2019")
     assert out["hold"]["start"] == "10:00" and out["bookings"] == []
     hold_id = out["last_turn"]["tools"][0]["changed"][0]
 
     client.script(calls(("confirm_booking", {"hold_id": hold_id})), reply("Done. Your code is K, 7, M, P."))
-    out = service.take_turn(call_id, text="Haan ji, confirm kar dein")
+    out = service.take_turn(call_id, text="Yes, please confirm")
     [booking] = out["bookings"]
     assert booking["status"] == "booked" and booking["start"] == "10:00" and out["hold"] is None
 
@@ -129,19 +129,19 @@ def test_parallel_tool_calls_return_in_one_message(make_service) -> None:
 
 
 def test_end_call_ends_the_call_after_the_goodbye(make_service) -> None:
-    service, _, _ = make_service([calls(("end_call", {})), reply("Allah Hafiz!")])
-    out = service.take_turn(start(service), text="Bas shukriya")
+    service, _, _ = make_service([calls(("end_call", {})), reply("Goodbye!")])
+    out = service.take_turn(start(service), text="That's all, thanks")
     assert out["status"] == "ended" and out["end_reason"] == "assistant_ended"
-    assert out["last_turn"]["reply_text"] == "Allah Hafiz!"
+    assert out["last_turn"]["reply_text"] == "Goodbye!"
 
 
 def test_an_empty_reply_after_end_call_gets_a_fixed_goodbye(make_service) -> None:
     # On Opus 5.5 a goodbye written before the tool call comes back as a thinking block, so the reply
     # after end_call can be empty. The code says goodbye itself instead of asking the model again.
     service, client, _ = make_service([calls(("end_call", {})), message([thinking()])])
-    out = service.take_turn(start(service), text="Bas shukriya")
+    out = service.take_turn(start(service), text="That's all, thanks")
     assert out["status"] == "ended"
-    assert out["last_turn"]["reply_text"] == "Thank you for calling. Allah Hafiz!"
+    assert out["last_turn"]["reply_text"] == "Thank you for calling. Goodbye!"
     assert out["last_turn"]["flags"] == ["empty_reply"]
     assert len(client.requests) == 2
 
@@ -175,7 +175,7 @@ def test_a_second_made_up_price_falls_back_and_the_model_hears_about_it(make_ser
     assert "They heard this instead" in call["pending_note"]
 
     client.script(reply("Sure, let me arrange a callback."))
-    service.take_turn(call_id, text="Theek hai, callback kar dein")
+    service.take_turn(call_id, text="OK, please call me back")
     messages = client.requests[-1]["messages"]
     assert roles(messages)[-2:] == ["user", "system"]
     assert "did not hear your last reply" in messages[-1]["content"]

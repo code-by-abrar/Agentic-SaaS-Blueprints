@@ -33,7 +33,7 @@ The other blueprints in this repo often use **one structured call**, because the
 
 - "Do you have anything tomorrow?" needs the live schedule (`find_slots`).
 - "Okay, 10 o'clock, I'm Ali, 0300…" needs a reservation while the details are read back (`hold_slot`).
-- "Haan ji" needs the booking made (`confirm_booking`), and "actually, make it Saturday" needs it undone and redone.
+- "Yes, please" needs the booking made (`confirm_booking`), and "actually, make it Saturday" needs it undone and redone.
 
 That is what a tool-use loop is for. It is still a small agent: seven tools, a few requests per turn, and no open-ended exploration. Everything that must be true is enforced inside the tools.
 
@@ -59,17 +59,17 @@ A refused action comes back as `{"ok": false, "error": "not_read_back_yet", "mes
 
 | Turn | Caller | Tools | Receptionist |
 |---|---|---|---|
-| 1 | "Kal subah oil change karwana hai" | `find_slots(oil_change, 2026-11-24)` → 09:00, 09:30, 10:00 … | "Kal, Tuesday, subah 9, 9:30 ya 10 baje jagah hai. Kaunsa time theek rahega?" |
-| 2 | "10 baje. Ali Raza, 0300 1234567, Honda City" | `hold_slot(...)` → `read_back` | "Engine oil change, Tuesday 24 November, 10 baje, Ali Raza, Honda City, phone 0300-1234567. Rs 1,000, oil aur filter alag. Confirm kar doon?" |
-| 3 | "Haan ji" | `confirm_booking(H…)` → code `K7MP` | "Booking ho gayi. Aapka code hai K, 7, M, P." |
+| 1 | "I need an oil change tomorrow morning" | `find_slots(oil_change, 2026-11-24)` → 09:00, 09:30, 10:00 … | "Tomorrow, Tuesday, I have 9, 9:30 or 10 in the morning. Which time suits you?" |
+| 2 | "10 o'clock. Ali Raza, 0300 1234567, Honda City" | `hold_slot(...)` → `read_back` | "Engine oil change, Tuesday 24 November, 10 am, Ali Raza, Honda City, phone 0300-1234567. Rs 1,000, oil and filter extra. Shall I confirm?" |
+| 3 | "Yes, please" | `confirm_booking(H…)` → code `K7MP` | "You're booked. Your code is K, 7, M, P." |
 
 If the model tried to call `confirm_booking` already in turn 2, the tool would refuse with `not_read_back_yet`.
 
 ## The read-back rule
 
-Speech-to-text mishears. "Das baje" can become "dus baje" or "2 baje"; "0300" can lose a digit. The only reliable fix is the one human receptionists use: say it back and wait for a yes.
+Speech-to-text mishears. "Ten o'clock" can become "two o'clock"; "0300" can lose a digit. The only reliable fix is the one human receptionists use: say it back and wait for a yes.
 
-A prompt can ask for this, but a prompt can be skipped, especially when the caller sounds sure ("haan haan, book kar do, 10 baje, Ali, 0300…"). So the rule is in the code, as something the code can check:
+A prompt can ask for this, but a prompt can be skipped, especially when the caller sounds sure ("yes yes, book it, 10 o'clock, Ali, 0300…"). So the rule is in the code, as something the code can check:
 
 - Every turn has a number. The caller's first words are turn 1.
 - A hold records the turn it was made in.
@@ -85,7 +85,7 @@ Text on a screen can be corrected. Speech can't be taken back, and a price said 
 
 | Check | Fails when | First failure | Second failure |
 |---|---|---|---|
-| Price | The reply names an amount with a currency word ("Rs 5,000", "3500 rupay", "۳۵۰۰ روپے") that isn't a list price | The reply is removed; a system note asks again and names the wrong amount | A fixed line: "Sorry, I don't want to guess that price. I can ask someone from the workshop to call you back with the exact amount." |
+| Price | The reply names an amount with a currency word ("Rs 5,000", "3500 rupees", Urdu script) that isn't a list price | The reply is removed; a system note asks again and names the wrong amount | A fixed line: "Sorry, I don't want to guess that price. I can ask someone from the workshop to call you back with the exact amount." |
 | Length | Over `RECEPTION_MAX_REPLY_CHARS` (450) | Asked to say it in one to three sentences | Cut at the last sentence that fits |
 | Empty | No words for the caller | Asked to reply (after `end_call`: a fixed goodbye at once) | "Sorry, I didn't get that. Could you say it again?" |
 
@@ -93,9 +93,9 @@ Markdown (`**`, bullets) is stripped before speaking, so the voice never says "a
 
 ### Goodbyes and text before a tool call
 
-Only the text of the **last** response in a turn is spoken. On Claude Opus 5.5 and Sonnet 5.5, words the model writes just before a tool call come back as a progress-update `thinking` block (empty by default), not as text. A model that writes "Allah Hafiz!" and calls `end_call` in the same response has said nothing the caller can hear, and its next response, after the tool result, may be empty.
+Only the text of the **last** response in a turn is spoken. On Claude Opus 5.5 and Sonnet 5.5, words the model writes just before a tool call come back as a progress-update `thinking` block (empty by default), not as text. A model that writes "Goodbye!" and calls `end_call` in the same response has said nothing the caller can hear, and its next response, after the tool result, may be empty.
 
-So the prompt and the tool description say: call `end_call` first, then say goodbye in the reply. If the reply after `end_call` is still empty, the code says a fixed goodbye ("Thank you for calling. Allah Hafiz!") instead of spending another round trip asking for one. The same applies to fillers like "ek second, check karta hoon": in the phone product, the code plays a fixed filler when a response asks for a tool, rather than relying on the model's text.
+So the prompt and the tool description say: call `end_call` first, then say goodbye in the reply. If the reply after `end_call` is still empty, the code says a fixed goodbye ("Thank you for calling. Goodbye!") instead of spending another round trip asking for one. The same applies to fillers like "one second, let me check": in the phone product, the code plays a fixed filler when a response asks for a tool, rather than relying on the model's text.
 
 **Only list prices pass, not totals.** An early version also allowed the total of any two or three services. With six prices, that made dozens of round numbers legal, and an invented "special price Rs 5,000" passed because 1,500 + 3,500 = 5,000. The prompt now asks for each price separately. A check that allows too much is worse than no check, because people trust it.
 
@@ -106,8 +106,8 @@ When the caller hears something other than what the model wrote (a fixed line, a
 | Decision | Who | Why |
 |---|---|---|
 | What to say, in which language, in what order | Model | Conversation is what models are good at |
-| Which service the caller means ("gaari ki service", "AC theek karna") | Model | Understanding loose descriptions |
-| Resolving "kal", "next Monday", "parson" to a date | Model, from the call's date in the context | The tool then states the weekday back ("Tuesday 24 November"), from the calendar, so a wrong guess is audible |
+| Which service the caller means ("car service", "fix the AC") | Model | Understanding loose descriptions |
+| Resolving "tomorrow", "next Monday", "the day after tomorrow" to a date | Model, from the call's date in the context | The tool then states the weekday back ("Tuesday 24 November"), from the calendar, so a wrong guess is audible |
 | Whether a slot is free | Code | Capacity, hours and breaks are arithmetic, and must be checked inside a transaction |
 | Whether a booking may be confirmed or cancelled | Code | The read-back rule and the phone match |
 | Weekday names, booking codes, phone number format | Code | Models get weekdays wrong; codes must be unique and easy to say |

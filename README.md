@@ -25,6 +25,7 @@ Complete, production-minded blueprints for building agentic AI SaaS products: ar
 | [**Meeting Assistant**](blueprints/meeting-assistant/) | Popular | ⭐⭐ | Turns a recording or transcript into a summary, decisions and action items, each quoting the transcript and checked by code, for a person to approve | ✅ |
 | [**Freelancer Assistant**](blueprints/freelancer-assistant/) | Emerging markets | ⭐⭐ | Scores a job post against your profile in code, flags scams, checks time zone overlap, drafts a proposal that claims only what your profile shows, and reminds you to follow up. Never applies or sends anything | ✅ |
 | [**Docs Generator**](blueprints/docs-generator/) | Developer tools | ⭐⭐ | Reads a repository and drafts its README and API reference, then checks every command, path, link and name against the code; export stays locked until nothing contradicts the repo | ✅ |
+| [**Voice Receptionist**](blueprints/voice-receptionist/) | Popular | ⭐⭐⭐ | Answers calls for a small business: checks real availability, books, moves and cancels appointments, quotes only list prices, reads every booking back before confirming, and passes the rest to a person as a callback | ✅ |
 
 A new blueprint is planned every week after launch. Want one? [Request a blueprint](../../issues/new?template=blueprint-request.yml).
 

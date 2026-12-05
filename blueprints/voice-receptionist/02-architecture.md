@@ -63,7 +63,7 @@ sequenceDiagram
 
     C->>API: start call
     API-->>C: fixed greeting, says it is an AI
-    C->>API: voice clip - oil change kal subah
+    C->>API: voice clip - oil change tomorrow morning
     API->>S: transcribe on this server
     S-->>API: text
     API->>A: history + caller text

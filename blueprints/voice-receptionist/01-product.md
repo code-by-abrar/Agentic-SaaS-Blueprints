@@ -32,7 +32,7 @@
 
 | As a… | I want to… | So that… |
 |---|---|---|
-| Caller | book an oil change for tomorrow morning in Urdu | I don't have to wait until the workshop is free to pick up |
+| Caller | book an oil change for tomorrow morning in my own language | I don't have to wait until the workshop is free to pick up |
 | Caller | hear my booking read back before it is confirmed | a misheard time or number gets fixed before it becomes a booking |
 | Caller | cancel with my code and phone number | nobody else can cancel my booking by guessing a code |
 | Caller | be told honestly that parts prices need a mechanic | I'm not promised a price that changes when I arrive |

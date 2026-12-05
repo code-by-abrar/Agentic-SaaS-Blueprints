@@ -20,8 +20,8 @@ Content-Type: application/json
   "id": "c_8f2a91d04b3e",
   "status": "active",
   "turns": [
-    {"turn_no": 0, "source": "greeting", "reply_lang": "ur",
-     "reply_text": "السلام علیکم، Raftaar Auto Care۔ میں ورکشاپ کا AI اسسٹنٹ ہوں۔ ..."}
+    {"turn_no": 0, "source": "greeting", "reply_lang": "en",
+     "reply_text": "Hello, Raftaar Auto Care. I'm the workshop's AI assistant. ..."}
   ],
   "hold": null, "bookings": [], "callbacks": []
 }
@@ -44,7 +44,7 @@ audio=<clip.webm>
 POST /v1/calls/c_8f2a91d04b3e/turns
 Content-Type: multipart/form-data; boundary=...
 
-text=Kal subah oil change karwana hai
+text=I need an oil change tomorrow morning
 ```
 
 Response: the call, with the new turn as `last_turn`.
@@ -56,8 +56,8 @@ Response: the call, with the new turn as `last_turn`.
   "last_turn": {
     "turn_no": 1,
     "source": "voice",
-    "caller_text": "Kal subah oil change karwana hai",
-    "reply_text": "Kal, Tuesday, subah 9, 9:30 ya 10 baje jagah hai. Kaunsa time theek rahega?",
+    "caller_text": "I need an oil change tomorrow morning",
+    "reply_text": "Tomorrow, Tuesday, I have 9, 9:30 or 10 in the morning. Which time suits you?",
     "reply_lang": "en",
     "stt_ms": 1240,
     "llm_ms": 2310,

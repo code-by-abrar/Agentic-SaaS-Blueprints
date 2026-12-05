@@ -80,7 +80,7 @@ def spell_code(code: str) -> str:
 
 
 def amounts_in(text: str) -> list[int]:
-    """Money amounts written with a currency word: "Rs 6,500", "1000 rupay", "۳۵۰۰ روپے"."""
+    """Money amounts written with a currency word: "Rs 6,500", "1000 rupees", "۳۵۰۰ روپے"."""
     found = []
     for match in MONEY_RE.finditer(to_ascii_digits(text)):
         number = match.group(1) or match.group(2)

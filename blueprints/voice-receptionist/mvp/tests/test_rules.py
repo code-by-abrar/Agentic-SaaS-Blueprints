@@ -44,8 +44,8 @@ def test_local_phone_is_how_callers_say_it() -> None:
     ("reply", "amounts"),
     [
         ("An oil change is Rs 1,000.", [1000]),
-        ("Price Rs. 6,500 hai", [6500]),
-        ("Yeh 3500 rupay ka hai", [3500]),
+        ("The price is Rs. 6,500", [6500]),
+        ("That is 3500 rupees", [3500]),
         ("یہ ۳۵۰۰ روپے کا ہے", [3500]),
         ("Total PKR 7500 and Rs 800", [7500, 800]),
         ("It takes 2 hours, 30 minutes. Open 09:00 to 19:00.", []),
@@ -69,7 +69,7 @@ def test_unknown_amounts_flags_made_up_prices() -> None:
 
 def test_reply_language_picks_the_voice() -> None:
     assert reply_language("جی، کل صبح دس بجے") == "ur"
-    assert reply_language("Ji, kal subah das baje") == "en"
+    assert reply_language("Yes, tomorrow at ten") == "en"
     assert reply_language("Tuesday at 10:00") == "en"
 
 

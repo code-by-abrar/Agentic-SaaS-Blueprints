@@ -36,14 +36,14 @@ def make(settings, model=None, factory_error=None):
 
 
 def test_loads_once_and_passes_fast_settings(settings, tmp_path: Path) -> None:
-    model = FakeModel([" Kal subah ", " oil   change "])
+    model = FakeModel([" Tomorrow morning ", " oil   change "])
     stt, created = make(settings, model)
     assert not stt.loaded
     heard = stt.transcribe(tmp_path / "a.webm", language="ur", max_seconds=30, hint="Raftaar Auto Care.")
     stt.transcribe(tmp_path / "b.webm", language=None, max_seconds=30, hint="")
     assert stt.loaded and len(created) == 1
     assert created[0]["name"] == "tiny" and created[0]["download_root"] == str(settings.whisper_cache_dir)
-    assert (heard.text, heard.language, heard.seconds) == ("Kal subah oil change", "ur", 3.0)
+    assert (heard.text, heard.language, heard.seconds) == ("Tomorrow morning oil change", "ur", 3.0)
     first, second = model.calls
     assert first["beam_size"] == 1 and first["vad_filter"] is True
     assert first["initial_prompt"] == "Raftaar Auto Care." and first["language"] == "ur"

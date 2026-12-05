@@ -32,7 +32,7 @@ def test_greeting_is_fixed_text_with_no_model_call(make_app) -> None:
     call = start(client)
     [hello] = call["turns"]
     assert hello["source"] == "greeting" and "AI assistant" in hello["reply_text"]
-    assert hello["reply_text"].startswith("Assalam-o-Alaikum, Raftaar Auto Care.")
+    assert hello["reply_text"].startswith("Hello, Raftaar Auto Care.")
     urdu = start(client, "ur")["turns"][0]
     assert urdu["reply_lang"] == "ur" and "AI اسسٹنٹ" in urdu["reply_text"]
     assert fake.requests == []
@@ -54,18 +54,18 @@ def test_text_turn(make_app) -> None:
 
 
 def test_voice_turn_transcribes_on_this_machine_and_deletes_the_clip(make_app, settings) -> None:
-    client, fake, stt = make_app([reply("Kal subah 9 baje jagah hai.")], heard=["Kal subah oil change"])
+    client, fake, stt = make_app([reply("Tomorrow at 9 is free.")], heard=["Oil change tomorrow morning"])
     call = start(client, "ur")
     response = client.post(f"/api/calls/{call['id']}/turns", files={"audio": ("clip.webm", WEBM, "audio/webm")})
     assert response.status_code == 200, response.text
     turn = response.json()["last_turn"]
-    assert (turn["caller_text"], turn["source"]) == ("Kal subah oil change", "voice")
+    assert (turn["caller_text"], turn["source"]) == ("Oil change tomorrow morning", "voice")
     assert turn["stt_ms"] is not None
     [heard] = stt.calls
     assert heard["exists"] and heard["bytes"] == WEBM and heard["language"] == "ur" and heard["max_seconds"] == 30
     assert heard["hint"].startswith("Raftaar Auto Care. Engine oil change, Full general service")
     assert list(settings.upload_dir.iterdir()) == []
-    assert fake.requests[0]["messages"][0]["content"] == "Kal subah oil change"
+    assert fake.requests[0]["messages"][0]["content"] == "Oil change tomorrow morning"
 
 
 def test_keep_audio_keeps_the_clip(make_app, settings) -> None:

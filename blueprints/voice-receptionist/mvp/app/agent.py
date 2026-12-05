@@ -73,7 +73,7 @@ Facts about the business
 """
 
 GREETINGS = {
-    "en": "Assalam-o-Alaikum, {name}. I'm the workshop's AI assistant. I can book a service, check or "
+    "en": "Hello, {name}. I'm the workshop's AI assistant. I can book a service, check or "
           "cancel a booking, or take a message. How can I help?",
     "ur": "السلام علیکم، {name}۔ میں ورکشاپ کا AI اسسٹنٹ ہوں۔ میں سروس بک کر سکتا ہوں، بکنگ چیک یا کینسل "
           "کر سکتا ہوں، یا پیغام لے سکتا ہوں۔ بتائیے، میں کیا مدد کروں؟",
@@ -101,7 +101,7 @@ FALLBACKS = {
               "لے سکتا ہوں۔",
     },
     "goodbye": {
-        "en": "Thank you for calling. Allah Hafiz!",
+        "en": "Thank you for calling. Goodbye!",
         "ur": "کال کرنے کا شکریہ۔ اللہ حافظ!",
     },
 }
