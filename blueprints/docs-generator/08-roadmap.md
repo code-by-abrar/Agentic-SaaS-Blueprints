@@ -78,5 +78,5 @@ A four-week plan for a final year project or a portfolio piece. Each week ends w
 | tree-sitter for one more language (Go or Java) | Parsing many languages without running them |
 | A diff view between the AI README and the edited one, with statistics | The best eval data you can collect from real use |
 | An eval script: 20 repositories with known facts and traps, run against two models | Measuring quality and cost instead of guessing |
-| A README in Urdu or Roman Urdu for local open-source projects | Writing for an audience; checking translated text with the same code checks |
+| A README in another language (for example Urdu) for local open-source projects | Writing for an audience; checking translated text with the same code checks |
 | A first cheap call that picks which files to read in full for very large repositories | When a second call is worth it, and how to keep it from becoming an open-ended agent |
